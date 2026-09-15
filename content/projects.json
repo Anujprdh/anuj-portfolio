@@ -1,0 +1,122 @@
+{
+  "heading": "Projects",
+  "subheading": "& Hobbies",
+  "intro": "Pick a project to open it. Filter by category or by technology.",
+  "categories": ["Embedded", "Software", "Electronics"],
+  "items": [
+    {
+      "id": "impactiq",
+      "title": "ImpactIQ",
+      "subtitle": "Smart Material Impact Absorption Test Bench",
+      "category": "Embedded",
+      "featured": true,
+      "dates": "2025 – 2026",
+      "tag": "Capstone",
+      "summary": "An instrumented test bench that drops a controlled impact onto a material sample and measures how much of it the material absorbs.",
+      "thumb": "impactiq-thumb",
+      "gallery": ["impactiq-1", "impactiq-2", "impactiq-3"],
+      "what": "A bench-top rig built around an ESP32-S3 that repeatedly applies a controlled impact to a material sample while accelerometer, pressure and temperature sensors capture what happens. Results are shown on an on-board OLED and streamed to an IoT dashboard for logging and comparison between samples.",
+      "problem": "Comparing how different materials absorb impact normally means expensive lab equipment or subjective testing. ImpactIQ makes the measurement repeatable and cheap: same drop, same sample rate, same numbers every run, logged so two materials can be compared honestly.",
+      "tech": ["ESP32-S3", "C/C++", "Accelerometer", "Pressure sensor", "Temperature sensor", "Servo/motor control", "OLED", "IoT dashboard", "Real-time processing"],
+      "achievements": [
+        "Designed the complete embedded system from concept through working prototype.",
+        "Integrated multiple hardware components — sensors, actuators and display — on a single controller.",
+        "Wrote firmware in C/C++ for real-time sensor sampling and processing.",
+        "Built an IoT dashboard for live monitoring and run-to-run comparison.",
+        "Tested and debugged the rig under pressure and temperature constraints.",
+        "Documented the technical specification so the bench can be rebuilt or extended."
+      ],
+      "skills": ["Hardware–software integration", "Embedded system design", "Real-time programming", "End-to-end ownership"],
+      "links": { "github": "PLACEHOLDER_GITHUB_IMPACTIQ", "demo": null }
+    },
+    {
+      "id": "backend-api",
+      "title": "Backend API Development",
+      "subtitle": "Full-stack web application",
+      "category": "Software",
+      "dates": "2025 – 2026",
+      "summary": "A REST API in FastAPI backed by PostgreSQL, with a React front end and tests to keep it honest.",
+      "thumb": "api-thumb",
+      "gallery": ["api-1", "api-2"],
+      "what": "A full-stack application: a FastAPI service exposing REST endpoints over a PostgreSQL database, served by Uvicorn, with a React front end consuming it. Endpoints were exercised in Postman during development and covered by unit and integration tests.",
+      "problem": "The exercise was to build something the way it would actually be built at work — a real schema, real endpoints, tests that run, code that goes through review — rather than a single file that happens to return JSON.",
+      "tech": ["FastAPI", "Python", "PostgreSQL", "React", "Uvicorn", "Postman", "Git"],
+      "achievements": [
+        "Designed and implemented the REST endpoints.",
+        "Designed the PostgreSQL schema and its relationships.",
+        "Built the React front end against the API.",
+        "Wrote unit and integration tests.",
+        "Worked through code review before merging.",
+        "Deployed and verified endpoints end to end.",
+        "Documented the API surface."
+      ],
+      "skills": ["API design", "Relational data modelling", "Testing", "Code review", "Full-stack integration"],
+      "links": { "github": "PLACEHOLDER_GITHUB_BACKEND_API", "demo": "PLACEHOLDER_DEMO_BACKEND_API" }
+    },
+    {
+      "id": "student-db",
+      "title": "Student Database Management System",
+      "subtitle": "Command-line database in C",
+      "category": "Software",
+      "dates": "2024 – 2025",
+      "summary": "A CRUD database with file-based persistence, written in C with no libraries doing the hard parts.",
+      "thumb": "studentdb-thumb",
+      "gallery": ["studentdb-1"],
+      "what": "A command-line system for managing student records: create, read, update and delete, with records held in structs and arrays and persisted to disk through direct file handling.",
+      "problem": "Writing a database in C removes every safety net — no ORM, no garbage collector, no exceptions. Every record boundary, every buffer and every failed write has to be handled deliberately, which is exactly the point of the exercise.",
+      "tech": ["C", "File I/O", "Structs & arrays", "CRUD", "Error handling"],
+      "achievements": [
+        "Implemented full CRUD over a record set held in structs and arrays.",
+        "Built file-based persistence so data survives between sessions.",
+        "Handled error paths and edge cases — bad input, missing files, truncated records.",
+        "Kept the command-line interface predictable and self-documenting."
+      ],
+      "skills": ["Systems programming in C", "Manual memory and file handling", "Defensive input validation"],
+      "links": { "github": "PLACEHOLDER_GITHUB_STUDENT_DB", "demo": null }
+    },
+    {
+      "id": "rectifier",
+      "title": "Full-Wave Rectifier",
+      "subtitle": "AC-to-DC conversion circuit",
+      "category": "Electronics",
+      "dates": "2024 – 2025",
+      "summary": "A bridge rectifier designed, breadboarded and verified against the waveform it was supposed to produce.",
+      "thumb": "rectifier-thumb",
+      "gallery": ["rectifier-1", "rectifier-2"],
+      "what": "A full-wave rectifier circuit converting AC to DC, designed on paper, built on a breadboard and then measured to confirm it behaved the way the analysis said it would.",
+      "problem": "Circuit theory is easy to nod along to and easy to get wrong in copper. Building it and probing it is the only way to find out whether you actually understood the ripple, the diode drops and the load behaviour.",
+      "tech": ["Circuit design", "Breadboarding", "Diode bridge", "Multimeter verification", "Oscilloscope"],
+      "achievements": [
+        "Designed the rectifier circuit and predicted its output behaviour.",
+        "Built and debugged it on a breadboard.",
+        "Verified output with a multimeter against the expected values.",
+        "Documented the measured circuit behaviour against the theory."
+      ],
+      "skills": ["Analog circuit fundamentals", "Bench measurement", "Theory-to-hardware verification"],
+      "links": { "github": null, "demo": null },
+      "note": "Hardware project — photographs instead of a repository."
+    },
+    {
+      "id": "spinning-cube",
+      "title": "3D Spinning Cube in C",
+      "subtitle": "Graphics programming from first principles",
+      "category": "Software",
+      "dates": "2023 – 2024",
+      "summary": "A rotating cube rendered from scratch — rotation, projection and a Z-buffer, no graphics library.",
+      "thumb": "cube-thumb",
+      "gallery": [],
+      "liveDemo": "cube",
+      "what": "A 3D cube rotating in real time, written in C with the maths done by hand: rotation matrices, perspective projection onto a 2D plane, and a Z-buffer to decide which surface wins each pixel.",
+      "problem": "Graphics libraries hide the interesting part. Doing it manually means understanding why a projection divides by z, why a Z-buffer is necessary at all, and what happens to the frame rate when you allocate carelessly inside the render loop.",
+      "tech": ["C", "3D rotation & projection", "Z-buffering", "Manual memory management", "Render optimisation"],
+      "achievements": [
+        "Implemented rotation and perspective projection from the underlying maths.",
+        "Built a Z-buffer for correct surface visibility.",
+        "Managed all memory manually with no leaks in the render loop.",
+        "Optimised the renderer for a steady frame rate."
+      ],
+      "skills": ["Linear algebra applied to graphics", "Performance-minded C", "Rendering fundamentals"],
+      "links": { "github": "PLACEHOLDER_GITHUB_SPINNING_CUBE", "demo": null }
+    }
+  ]
+}

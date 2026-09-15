@@ -1,0 +1,31 @@
+{
+  "name": "Anuj Pradhan",
+  "title": "Computer Engineering Technologist — Embedded Systems & IT",
+  "shortTitle": "Embedded Systems & IT",
+  "location": "Toronto, Ontario, Canada",
+  "email": "anujprdh89@gmail.com",
+  "github": "https://github.com/Anujprdh",
+  "linkedin": "https://www.linkedin.com/in/anujprdh89",
+  "resume": "assets/anuj-pradhan-resume.pdf",
+  "showcaseLabel": "ANUJ PRADHAN — PORTFOLIO SHOWCASE 2026",
+  "metaDescription": "Portfolio of Anuj Pradhan — Computer Engineering Technologist in Toronto working across embedded systems, backend software and IT infrastructure.",
+  "availability": "Open to embedded systems, backend and IT roles in the Greater Toronto Area.",
+  "copyright": "© 2026 Anuj Pradhan",
+  "screen": {
+    "header": "PORTFOLIO.SYS",
+    "status": "AVAILABLE FOR WORK",
+    "greeting": "Hi, I'm",
+    "name": "Anuj Pradhan",
+    "role": "Computer Engineering Technologist",
+    "focus": "Embedded Systems · Backend · IT",
+    "location": "Toronto, Ontario",
+    "nav": [
+      "ABOUT",
+      "EXPERIENCE",
+      "PROJECTS",
+      "CONTACT"
+    ],
+    "cta": "click the screen to enter",
+    "wave": true
+  }
+}

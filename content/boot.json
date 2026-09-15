@@ -1,0 +1,30 @@
+{
+  "title": "ANUJ-BIOS v2.6.1",
+  "subtitle": "(c) 2026 Pradhan Systems — Power-On Self Test",
+  "minDurationMs": 1800,
+  "lines": [
+    { "t": "ANUJ-BIOS v2.6.1 — Power-On Self Test", "d": 60 },
+    { "t": "CPU: ARM Cortex-M4 @ 168 MHz", "s": "OK", "d": 110 },
+    { "t": "Memory check: 524288 bytes", "s": "OK", "d": 130 },
+    { "t": "Enumerating devices on bus 0:", "d": 90 },
+    { "t": "  [0x01] ESP32-S3-WROOM-1  wifi/ble", "s": "OK", "d": 95 },
+    { "t": "  [0x02] MPU-6050          accelerometer", "s": "OK", "d": 85 },
+    { "t": "  [0x03] BMP280            pressure/temp", "s": "OK", "d": 85 },
+    { "t": "  [0x04] SSD1306           oled 128x64", "s": "OK", "d": 85 },
+    { "t": "  [0x05] PCA9685           servo driver", "s": "OK", "d": 85 },
+    { "t": "  [0x06] FT232R            usb-serial", "s": "OK", "d": 85 },
+    { "t": "Bench instruments: multimeter, scope probe", "s": "OK", "d": 110 },
+    { "t": "Network init: dhcp lease 10.0.14.62/24", "s": "OK", "d": 130 },
+    { "t": "TCP/IP stack, DNS 1.1.1.1", "s": "OK", "d": 100 },
+    { "t": "Mounting /dev/portfolio on /", "s": "OK", "d": 120 },
+    { "t": "Loading content manifest", "s": "OK", "d": 110 },
+    { "t": "Calibrating CRT phosphor", "s": "OK", "d": 100 },
+    { "t": "Starting window manager", "s": "OK", "d": 130 }
+  ],
+  "card": {
+    "heading": "ANUJ PRADHAN — PORTFOLIO SHOWCASE 2026",
+    "warning": "WARNING: This experience is best viewed on a desktop or laptop computer.",
+    "prompt": "Click start to begin",
+    "button": "START"
+  }
+}

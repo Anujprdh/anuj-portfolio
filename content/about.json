@@ -1,0 +1,26 @@
+{
+  "heading": "About Me",
+  "portrait": "portrait",
+  "body": [
+    "I'm a Computer Engineering Technologist based in Toronto. I like the part of engineering where software has to meet something physical — a sensor that drifts, a motor that stalls, a board that browns out when you least expect it. That's the work I want to keep doing.",
+    "Before Seneca I spent a year on the other side of the desk, doing IT support for WorldLink in Kathmandu. Fixing home networks for people who did not care what a subnet was taught me two things: how users actually break things, and that a fix nobody can explain isn't finished. I still write documentation like someone will have to read it at 2am.",
+    "I'm heading toward embedded systems and backend work, with enough networking and IT infrastructure behind me to be useful when the problem turns out to be the network after all."
+  ],
+  "education": {
+    "school": "Seneca Polytechnic",
+    "credential": "Advanced Diploma, Computer Engineering Technology (Honours)",
+    "year": "2026",
+    "gpa": "3.7 / 4.0",
+    "honours": ["President's Honour List — Summer 2026"]
+  },
+  "certifications": [
+    { "name": "Cisco CCNA", "detail": "Switching, Routing & Wireless Essentials", "year": "2026" },
+    { "name": "Microsoft Certified: Azure Fundamentals", "detail": "AZ-900", "year": "2026" }
+  ],
+  "languages": [
+    { "name": "English", "level": "Fluent" },
+    { "name": "Hindi", "level": "Conversational" },
+    { "name": "Nepali", "level": "Conversational" },
+    { "name": "French", "level": "Learning" }
+  ]
+}

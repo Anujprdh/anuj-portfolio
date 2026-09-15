@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Anuj Pradhan — Computer Engineering Technologist</title>
+  <meta name="description" content="Portfolio of Anuj Pradhan — Computer Engineering Technologist in Toronto working across embedded systems, backend software and IT infrastructure.">
+  <meta name="author" content="Anuj Pradhan">
+  <meta name="theme-color" content="#12100e">
+  <!-- The site is dark by design; this tells the browser so form controls and
+       scrollbars match instead of flashing white. -->
+  <meta name="color-scheme" content="dark">
+
+  <!-- Open Graph / Twitter: how the link looks when it is pasted somewhere.
+       TODO(Phase 5): set og:url to the real GitHub Pages URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Anuj Pradhan — Computer Engineering Technologist">
+  <meta property="og:description" content="Embedded systems, backend software and IT infrastructure. A retro desk-scene portfolio.">
+  <meta property="og:image" content="assets/img/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- preconnect opens the TCP/TLS handshake to the font host early, so the
+       font request itself does not pay for it. display=swap paints fallback
+       text immediately rather than leaving a blank gap. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap">
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/os.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body data-stage="boot">
+
+  <!-- =====================================================================
+       BOOT — Phase 1. Removed from the DOM entirely once START is pressed.
+       ===================================================================== -->
+  <div id="boot" role="region" aria-label="Boot sequence">
+
+    <!-- aria-live="polite" makes a screen reader announce new log lines as
+         they appear, without interrupting whatever it is already saying. -->
+    <div id="boot-log" class="boot__log" role="log" aria-live="polite" aria-label="Power-on self test log"></div>
+
+    <div class="boot__progress">
+      <div class="boot__progress-row">
+        <span id="boot-status">INIT</span>
+        <span id="boot-pct">  0%</span>
+      </div>
+      <div class="boot__bar" role="progressbar" aria-label="Loading assets"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="boot-bar-fill" class="boot__bar-fill"></div>
+      </div>
+    </div>
+
+    <button id="boot-skip" class="boot__skip" type="button">[ skip intro — esc ]</button>
+
+    <!-- Filled in by boot.js when loading finishes. -->
+    <div id="boot-card" class="boot__card" hidden></div>
+  </div>
+
+  <!-- =====================================================================
+       WORKBENCH STAGE — Phase 2
+       ===================================================================== -->
+  <main id="scene" aria-label="Workbench"></main>
+
+  <!-- =====================================================================
+       RETRO OS — Phase 3
+       ===================================================================== -->
+  <div id="os" aria-label="Desktop"></div>
+
+  <noscript>
+    <p style="padding:2rem;font-family:monospace">
+      This portfolio needs JavaScript. Email Anuj at
+      <a href="mailto:anujprdh89@gmail.com">anujprdh89@gmail.com</a>.
+    </p>
+  </noscript>
+
+  <!-- defer = download in parallel, execute in document order after the HTML
+       is parsed. Order matters: utils defines AP.util, everything else uses it. -->
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/content.js"></script>
+  <script defer src="js/windows.js"></script>
+  <script defer src="js/os.js"></script>
+  <script defer src="js/scene.js"></script>
+  <script defer src="js/boot.js"></script>
+  <script>
+    // An inline script runs the moment it is parsed — before the deferred
+    // files above have executed — so it can only register a listener here.
+    // DOMContentLoaded fires after all deferred scripts have run, so AP.boot
+    // is guaranteed to exist by the time this callback is invoked.
+    document.addEventListener('DOMContentLoaded', () => window.AP.boot.init());
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "heading": "Skills",
+  "intro": "Grouped the way the bench is: by drawer. No percentages — a number on a skill bar tells you nothing.",
+  "drawers": [
+    { "id": "programming", "label": "Programming", "items": ["Python", "C", "C++", "C#", "JavaScript", "SQL"] },
+    { "id": "embedded", "label": "Embedded & Hardware", "items": ["ESP32", "ARM", "Sensor integration", "Motor & servo control", "PCB basics", "Oscilloscope", "Multimeter"] },
+    { "id": "network", "label": "Networking & Security", "items": ["TCP/IP", "VLAN", "VPN", "Firewalls", "DNS/DHCP", "Wireshark", "MFA", "Network monitoring", "CCNA"] },
+    { "id": "cloud", "label": "Cloud & DevOps", "items": ["Azure fundamentals", "CI/CD basics", "Git"] },
+    { "id": "it", "label": "IT & Systems", "items": ["Microsoft 365", "Active Directory", "Group Policy", "Windows Server", "Windows / macOS / Linux", "Imaging & deployment", "VoIP"] },
+    { "id": "remote", "label": "Remote Support", "items": ["RDP", "TeamViewer", "RealVNC", "VPN clients"] }
+  ]
+}

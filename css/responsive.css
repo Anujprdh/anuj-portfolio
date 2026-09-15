@@ -1,0 +1,54 @@
+/* ---------------------------------------------------------------------------
+   responsive.css — breakpoint behaviour.
+
+   The mobile experience is a SEPARATE layout path, not a squeezed desktop:
+   below 900px the desk scene and window manager are never built at all
+   (see js/utils.js -> isMobileLayout). Phase 5 builds the single-column
+   document view. This file holds the shared breakpoint rules.
+   --------------------------------------------------------------------------- */
+
+/* Boot on small screens: shorter log window, tighter card. */
+@media (max-width: 900px) {
+  .boot__log { max-height: 46vh; }
+
+  .boot__card-inner {
+    border-width: 2px;
+    gap: var(--s-4);
+  }
+
+  .boot__start {
+    width: 100%;
+    letter-spacing: 0.18em;
+  }
+}
+
+@media (max-width: 560px) {
+  #boot { font-size: var(--fs-xs); }
+  .boot__line { gap: var(--s-2); }
+  .boot__skip { position: static; margin-top: var(--s-3); justify-self: end; }
+}
+
+/* Very short viewports (a laptop with dev tools open) — protect the card. */
+@media (max-height: 560px) {
+  .boot__log { max-height: 40vh; }
+}
+
+/* --- Workbench scene ------------------------------------------------------
+   Phase 5 replaces the scene entirely below 900px. Until then these rules just
+   keep it usable rather than pretending it is the mobile design. */
+
+/* A coarse pointer cannot hover, so a label that only appears on hover is a
+   label nobody will ever read. Hide it and let the aria-label carry the
+   meaning; the pulsing dot still shows there is something to tap. */
+@media (hover: none) {
+  .hotspot__label { display: none; }
+}
+
+/* On a narrow window the monitor is small enough that the denser lines stop
+   being legible before they stop fitting. Drop them rather than shrink them. */
+@media (max-width: 900px) {
+  .screen__focus,
+  .screen__location { display: none; }
+
+  .screen__inner { gap: 1cqmin; }
+}

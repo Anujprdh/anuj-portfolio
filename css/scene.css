@@ -1,0 +1,675 @@
+/* ---------------------------------------------------------------------------
+   scene.css — everything before the OS: the boot sequence (Phase 1) and the
+   workbench stage (Phase 2, stubbed for now).
+   --------------------------------------------------------------------------- */
+
+/* =========================================================================
+   BOOT SEQUENCE
+   ========================================================================= */
+
+#boot {
+  position: fixed;
+  inset: 0;                      /* shorthand for top/right/bottom/left: 0 */
+  z-index: var(--z-boot);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: radial-gradient(120% 90% at 50% 40%, #16130f 0%, var(--c-bg-deep) 70%);
+  color: var(--c-green);
+  font-family: var(--f-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  padding: clamp(var(--s-4), 4vw, var(--s-7));
+  overflow: hidden;
+  /* Animating opacity (not display or height) keeps the work on the GPU
+     compositor — no layout recalculation, no jank. */
+  transition: opacity var(--d-slow) var(--ease-io);
+}
+
+#boot.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Faint scanline wash over the boot screen, drawn with a repeating gradient
+   rather than an image so it costs nothing to download. */
+#boot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.boot__log {
+  align-self: end;
+  max-width: 76ch;
+  margin: 0 auto;
+  width: 100%;
+  /* The log grows downward; cap it and scroll rather than pushing the
+     progress bar off screen on short viewports. */
+  max-height: 58vh;
+  /* flex-end + overflow:hidden gives terminal behaviour for free: new lines
+     are appended at the bottom and older ones are pushed up and clipped. */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.boot__line {
+  display: flex;
+  gap: var(--s-3);
+  white-space: pre;
+  color: var(--c-green-dim);
+  /* Each line fades up as it is appended. */
+  animation: boot-line-in 220ms var(--ease-out) both;
+}
+
+.boot__line--head {
+  color: var(--c-accent);
+  margin-bottom: var(--s-2);
+}
+
+.boot__line-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boot__status {
+  flex: 0 0 auto;
+  color: var(--c-green);
+}
+
+.boot__status--warn { color: var(--c-warn); }
+
+@keyframes boot-line-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Progress -------------------------------------------------------------
+   The width of .boot__bar-fill is set from JS as a percentage of real assets
+   loaded, not a timer. */
+.boot__progress {
+  max-width: 76ch;
+  width: 100%;
+  margin: var(--s-6) auto 0;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.boot__progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  color: var(--c-dim);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+}
+
+.boot__progress-row span:last-child {
+  /* tabular-nums makes every digit the same width, so 9% -> 10% -> 100% does
+     not jiggle the layout as the bar fills. */
+  font-variant-numeric: tabular-nums;
+  min-width: 5ch;
+  text-align: right;
+}
+
+.boot__bar {
+  height: 10px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  background: #0e0c0a;
+}
+
+.boot__bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--c-accent-dim), var(--c-accent));
+  box-shadow: 0 0 12px -2px var(--c-accent-glow);
+  transition: width 180ms linear;
+}
+
+.boot__skip {
+  position: absolute;
+  right: clamp(var(--s-4), 4vw, var(--s-7));
+  bottom: clamp(var(--s-4), 4vw, var(--s-7));
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  color: var(--c-faint);
+  background: none;
+  border: none;
+  padding: var(--s-2);
+  z-index: 2;
+}
+
+.boot__skip:hover,
+.boot__skip:focus-visible { color: var(--c-accent); }
+
+/* --- The START card -------------------------------------------------------
+   Bordered terminal card, centred, replaces the log when boot completes. */
+.boot__card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-5);
+  z-index: 3;
+}
+
+.boot__card[hidden] { display: none; }
+
+.boot__card-inner {
+  width: min(640px, 100%);
+  background: #060605;
+  border: 3px solid var(--c-line-strong);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.8),
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  padding: clamp(var(--s-5), 4vw, var(--s-7));
+  display: grid;
+  gap: var(--s-5);
+  animation: card-in var(--d-slow) var(--ease-out) both;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.boot__card-heading {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--c-text);
+}
+
+.boot__card-warning {
+  color: var(--c-warn);
+  font-size: var(--fs-sm);
+  max-width: 52ch;
+}
+
+.boot__card-prompt {
+  color: var(--c-dim);
+  font-size: var(--fs-sm);
+}
+
+.boot__card-actions {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--s-2);
+}
+
+.boot__start {
+  font-size: var(--fs-md);
+  letter-spacing: 0.22em;
+  padding: var(--s-3) var(--s-7);
+  border-width: 2px;
+  border-color: var(--c-line-strong);
+}
+
+/* Blinking block cursor at the end of the log. */
+.boot__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  background: var(--c-green);
+  vertical-align: text-bottom;
+  animation: blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot__cursor { animation: none; }
+}
+
+/* =========================================================================
+   WORKBENCH STAGE — Phase 2
+
+   .scene__stage is sized to the photo's exact aspect ratio and grown until it
+   covers the viewport. Because stage and photo are always the same shape,
+   every overlay pinned to the photo is positioned in plain percentages taken
+   from content/images.json — nothing is recalculated on resize.
+   ========================================================================= */
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scene);
+  overflow: hidden;              /* the overscan must never show a scrollbar */
+  background: var(--c-bg-deep);
+  opacity: 0;
+  transition: opacity var(--d-slow) var(--ease-io);
+}
+
+#scene.is-active { opacity: 1; }
+
+#scene.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene__stage {
+  /* Defaults so the stage is still sane if JS has not set these yet. Real
+     values come from the manifest via js/scene.js. */
+  --ar: 1.7778;
+  --overscan: 1.06;
+  --px: 0%;   /* parallax drift, set every frame */
+  --py: 0%;
+  --tx: 0%;   /* camera push offset, set once at click */
+  --ty: 0%;
+  --zoom: 1;
+
+  /* Centred by transform rather than by grid or flex alignment: an item bigger
+     than its container is clamped to the start edge by those, which would
+     anchor the photo to the top-left and let the parallax drift expose the
+     opposite edge. A -50% translate has no such rule. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* "Cover" done in pure CSS: take whichever of the two constraints binds,
+     then add the overscan the parallax needs to move inside. */
+  width:  calc(max(100vw, 100vh * var(--ar)) * var(--overscan));
+  height: calc(max(100vh, 100vw / var(--ar)) * var(--overscan));
+  /* Order is load-bearing. Reading right to left: translate the screen's
+     centre onto the stage's centre, scale about that centre, then apply the
+     parallax drift, then centre the whole stage in the viewport. Putting the
+     scale after the push translate instead would require the translate to be
+     pre-multiplied by the zoom. */
+  transform: translate(-50%, -50%)
+             translate3d(var(--px), var(--py), 0)
+             scale(var(--zoom))
+             translate(var(--tx), var(--ty));
+  /* Promote to its own compositor layer so the per-frame transform never
+     triggers layout or paint. */
+  will-change: transform;
+  /* No transition while the parallax runs — see cameraPush() in scene.js. */
+  transition: none;
+}
+
+body[data-stage="pushing"] .scene__stage,
+body[data-stage="os"] .scene__stage {
+  transition: transform var(--d-camera) var(--ease-io);
+}
+
+.scene__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- Atmosphere -----------------------------------------------------------
+   Both layers are gradients, so they cost nothing to download and scale to
+   any viewport for free. */
+
+/* Warm wash from the table lamp. screen blend adds light rather than painting
+   over the photo, so the highlights stay in the photograph. */
+.scene__lamp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    34% 42% at var(--lamp-x, 68%) var(--lamp-y, 18%),
+    rgba(255, 193, 116, 0.30),
+    rgba(255, 170, 90, 0.10) 45%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  animation: lamp-flicker 7s ease-in-out infinite;
+}
+
+/* Barely there on purpose: a lamp that visibly pulses reads as a fault. */
+@keyframes lamp-flicker {
+  0%, 100% { opacity: 1; }
+  45%      { opacity: 0.93; }
+  70%      { opacity: 1.02; }
+}
+
+/* Pinned to the VIEWPORT, not the stage — a vignette that drifts with the
+   parallax stops reading as the edge of the frame. */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    115% 100% at 50% 44%,
+    transparent 30%,
+    rgba(0, 0, 0, 0.30) 72%,
+    rgba(0, 0, 0, 0.62) 100%
+  );
+}
+
+/* --- The monitor screen ---------------------------------------------------
+   container-type: size makes this box a container query context, so the copy
+   inside is sized in cqmin — 1% of the box's shorter side. The text then
+   scales with the monitor instead of with the viewport, which is the only way
+   it stays correctly proportioned on the glass at every window size. */
+.scene__screen {
+  position: absolute;
+  z-index: 1;
+  container-type: size;
+  overflow: hidden;
+  cursor: pointer;
+  /* A powered LCD, not a black hole: keeps the blue cast the photo's own
+     screen throws onto the desk and the keyboard. */
+  background:
+    radial-gradient(120% 130% at 50% 0%, rgba(96, 156, 214, 0.22), transparent 60%),
+    linear-gradient(170deg, #1b3b5a 0%, #16293f 55%, #101d2e 100%);
+  box-shadow:
+    inset 0 0 40px -8px rgba(120, 180, 240, 0.30),
+    inset 0 0 0 1px rgba(150, 195, 235, 0.14);
+  transition: box-shadow var(--d-base) var(--ease-out);
+}
+
+.scene__screen:hover {
+  box-shadow:
+    inset 0 0 52px -6px rgba(150, 200, 250, 0.42),
+    inset 0 0 0 1px rgba(180, 215, 245, 0.26);
+}
+
+/* Scanlines, sized in cq units so they stay fine as the monitor scales. */
+.scene__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 0.5cqh,
+    rgba(0, 0, 0, 0.16) 0.75cqh,
+    rgba(0, 0, 0, 0) 1cqh
+  );
+}
+
+/* Three bands: header, identity, actions.
+
+   The padding is asymmetric because the glass is a trapezoid and the copy is
+   skewed inside it. The skew pushes the left end of every line DOWN and the
+   right end UP by about 7% of the box, and the clip cuts the top-left and
+   bottom-right corners, so the top and bottom need more room than the sides or
+   the first and last lines clip against a corner. */
+.screen__inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2cqmin;
+  padding: 10cqmin 7cqmin 12cqmin;
+  color: #dbe8f5;
+  font-family: var(--f-mono);
+  line-height: var(--lh-tight);
+}
+
+.screen__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3cqmin;
+  padding-bottom: 1.6cqmin;
+  border-bottom: 1px solid rgba(150, 195, 235, 0.22);
+  font-size: 2.2cqmin;
+  letter-spacing: 0.16em;
+  color: #7fa8cc;
+}
+
+.screen__status {
+  color: var(--c-green);
+  white-space: nowrap;
+}
+
+/* A lit indicator beside the availability line — the one piece of information
+   on this screen a visitor is actually looking for. */
+.screen__status::before {
+  content: "";
+  display: inline-block;
+  width: 1.4cqmin;
+  height: 1.4cqmin;
+  margin-right: 1.2cqmin;
+  border-radius: 50%;
+  background: var(--c-green);
+  box-shadow: 0 0 1.6cqmin var(--c-green);
+  vertical-align: middle;
+}
+
+.screen__body {
+  align-self: center;
+  display: grid;
+  gap: 1.3cqmin;
+}
+
+.screen__foot {
+  align-self: end;
+  display: grid;
+  gap: 2.2cqmin;
+}
+
+.screen__greeting {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqmin;
+  font-size: 2.6cqmin;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8fb6da;
+}
+
+.screen__wave {
+  width: 5cqmin;
+  height: auto;
+}
+
+.screen__name {
+  font-size: 7.4cqmin;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f2f7fc;
+  text-shadow: 0 0 2.5cqmin rgba(140, 195, 245, 0.45);
+}
+
+.screen__role {
+  font-size: 3.2cqmin;
+  color: var(--c-accent);
+  letter-spacing: 0.02em;
+}
+
+.screen__focus,
+.screen__location {
+  font-size: 2.5cqmin;
+  color: #9dbdd8;
+  letter-spacing: 0.06em;
+}
+
+.screen__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4cqmin 3cqmin;
+  list-style: none;
+}
+
+.screen__nav-btn {
+  font-family: var(--f-mono);
+  font-size: 2.4cqmin;
+  letter-spacing: 0.14em;
+  color: #bcd6ec;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(160, 200, 235, 0.35);
+  padding: 0.4cqmin 0;
+  cursor: pointer;
+  transition: color var(--d-fast) var(--ease-out),
+              border-color var(--d-fast) var(--ease-out);
+}
+
+.screen__nav-btn:hover,
+.screen__nav-btn:focus-visible {
+  color: var(--c-accent);
+  border-bottom-color: var(--c-accent);
+}
+
+.screen__cta {
+  font-size: 2.2cqmin;
+  letter-spacing: 0.12em;
+  color: #7fa8cc;
+}
+
+/* The blinking block cursor from the boot screen, reused after the CTA. */
+.screen__cta::after {
+  content: "";
+  display: inline-block;
+  width: 1.5cqmin;
+  height: 2.2cqmin;
+  margin-left: 1cqmin;
+  background: var(--c-accent);
+  vertical-align: text-bottom;
+  animation: blink 1.05s steps(1, end) infinite;
+}
+
+/* --- Hotspots -------------------------------------------------------------
+   Invisible until pointed at, apart from a small pulsing dot that makes them
+   discoverable without turning the photograph into a minefield of boxes. */
+
+.scene__hotspots {
+  position: absolute;
+  inset: 0;
+}
+
+.hotspot {
+  position: absolute;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.hotspot__ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  transition: background var(--d-base) var(--ease-out),
+              border-color var(--d-base) var(--ease-out),
+              box-shadow var(--d-base) var(--ease-out);
+}
+
+/* The discoverability marker. A ring rather than a filled dot, and with a
+   real drop shadow: a plain amber dot on the lit lampshade reads as a dead
+   pixel on the photograph rather than as something to click. */
+.hotspot__ring::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-accent);
+  background: rgba(255, 174, 87, 0.18);
+  box-shadow: 0 0 12px -1px var(--c-accent-glow), 0 1px 4px rgba(0, 0, 0, 0.55);
+  opacity: 0.5;
+  animation: hotspot-pulse 2.8s var(--ease-io) infinite;
+  transition: opacity var(--d-base) var(--ease-out);
+}
+
+/* The monitor already says "click the screen to enter", so it does not get
+   a dot on top of that. */
+.hotspot--monitor .hotspot__ring::after { display: none; }
+
+@keyframes hotspot-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.45; }
+  50%      { transform: scale(1.45); opacity: 0.8; }
+}
+
+.hotspot:hover .hotspot__ring,
+.hotspot:focus-visible .hotspot__ring {
+  background: rgba(255, 174, 87, 0.07);
+  border-color: var(--c-accent);
+  box-shadow:
+    0 0 0 1px var(--c-accent-glow),
+    0 0 34px -8px var(--c-accent),
+    inset 0 0 36px -14px var(--c-accent);
+}
+
+.hotspot:hover .hotspot__ring::after,
+.hotspot:focus-visible .hotspot__ring::after { opacity: 0; }
+
+.hotspot:focus { outline: none; }  /* the ring above IS the focus indicator */
+
+.hotspot__label {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translate(-50%, 100%) translateY(4px);
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-bg-deep);
+  background: var(--c-accent);
+  padding: 3px var(--s-2);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-fast) var(--ease-out),
+              transform var(--d-fast) var(--ease-out);
+}
+
+.hotspot:hover .hotspot__label,
+.hotspot:focus-visible .hotspot__label {
+  opacity: 1;
+  transform: translate(-50%, 100%) translateY(0);
+}
+
+/* The lamp runs off the top of the frame, so a label above the box would be
+   clipped on any viewport taller than the photo. This one sits inside. */
+.hotspot--lamp .hotspot__label {
+  bottom: var(--s-3);
+  transform: translate(-50%, 0) translateY(4px);
+}
+
+.hotspot--lamp:hover .hotspot__label,
+.hotspot--lamp:focus-visible .hotspot__label {
+  transform: translate(-50%, 0);
+}
+
+/* Everything on the glass and the desk clears out of the way as the camera
+   moves, so the last thing seen is the screen itself. */
+body[data-stage="pushing"] .hotspot,
+body[data-stage="pushing"] .scene__vignette {
+  opacity: 0;
+  transition: opacity var(--d-base) var(--ease-out);
+  pointer-events: none;
+}
+
+body[data-stage="pushing"] .screen__inner {
+  opacity: 0;
+  transition: opacity calc(var(--d-camera) * 0.5) var(--ease-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__lamp,
+  .hotspot__ring::after,
+  .screen__cta::after { animation: none; }
+}

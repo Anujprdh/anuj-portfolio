@@ -1,0 +1,187 @@
+/* ---------------------------------------------------------------------------
+   theme.css — every colour, font, spacing step, easing curve and duration in
+   the site is declared here as a CSS custom property (a "CSS variable").
+
+   Custom properties are inherited values: declaring one on :root makes it
+   readable from every element via var(--name). Change a value here and the
+   whole site restyles — that is the point of this file.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* --- Colour: dark base with a warm cast, never pure black --------------- */
+  --c-bg:            #12100e;  /* page ground — charcoal, warmed */
+  --c-bg-deep:       #0b0a09;  /* behind the bench, vignette core */
+  --c-bg-raised:     #1b1815;  /* window bodies, cards */
+  --c-bg-chrome:     #262119;  /* title bars, taskbar */
+  --c-line:          #3a332a;  /* hairline borders */
+  --c-line-strong:   #55493a;
+
+  /* Accents: amber is solder, lamp and CRT phosphor. Green is terminal text. */
+  --c-accent:        #ffae57;
+  --c-accent-dim:    #c07a33;
+  --c-accent-glow:   rgba(255, 174, 87, 0.35);
+  --c-green:         #8fce9b;  /* muted, not #0f0 — that hurts to read */
+  --c-green-dim:     #5f8f68;
+  --c-warn:          #e8c84a;
+  --c-danger:        #e07a5f;
+
+  /* Text. --c-text sits at ~13:1 on --c-bg, --c-dim at ~5.4:1: both clear
+     WCAG AA (4.5:1 for body text). Do not darken --c-dim further. */
+  --c-text:          #ece5db;
+  --c-dim:           #a2988a;
+  --c-faint:         #7a7166;
+
+  /* --- Type -------------------------------------------------------------- */
+  /* Mono carries the UI, terminal, labels and code. The serif carries long
+     body copy only — paragraphs of monospace are tiring to read. */
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+            Consolas, "Liberation Mono", monospace;
+  --f-body: "IBM Plex Serif", Iowan Old Style, Charter, Georgia, "Times New Roman", serif;
+
+  --fs-xs:  0.6875rem;  /* 11px — badges, chips */
+  --fs-sm:  0.8125rem;  /* 13px — UI, terminal */
+  --fs-md:  0.9375rem;  /* 15px — default */
+  --fs-lg:  1.125rem;
+  --fs-xl:  1.5rem;
+  --fs-2xl: 2rem;
+
+  --lh-tight: 1.25;
+  --lh-body:  1.65;
+
+  /* --- Space: a 4px scale, so everything lines up on a common grid -------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  --radius-sm: 2px;
+  --radius:    4px;
+  --radius-lg: 8px;
+
+  /* --- Motion: declared once so nothing invents its own feel -------------- */
+  /* cubic-bezier(x1,y1,x2,y2) describes the speed curve of an animation.
+     --ease-out starts fast and settles — right for things entering.
+     --ease-io is symmetrical — right for camera moves and transforms. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io:  cubic-bezier(0.65, 0.05, 0.36, 1);
+  --ease-in:  cubic-bezier(0.55, 0, 1, 0.45);
+
+  --d-fast:   140ms;
+  --d-base:   260ms;
+  --d-slow:   520ms;
+  --d-camera: 1200ms;   /* the push into the monitor, Phase 2 */
+
+  --z-scene:    10;
+  --z-os:       20;
+  --z-window:   100;   /* windows stack upward from here */
+  --z-taskbar:  900;
+  --z-modal:    1000;
+  --z-boot:     2000;
+}
+
+/* prefers-reduced-motion is an OS-level accessibility setting. When it is on,
+   collapse every duration to near-zero rather than deleting animations — the
+   same code paths still run, they just arrive instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-fast: 1ms;
+    --d-base: 1ms;
+    --d-slow: 1ms;
+    --d-camera: 1ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Base element styling ------------------------------------------------ */
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--f-mono);
+  font-size: var(--fs-md);
+  overflow: hidden;           /* the desk scene owns the viewport */
+}
+
+body.is-scrollable {
+  overflow: auto;             /* set by the mobile path in Phase 5 */
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-bg-deep);
+}
+
+/* --- Small shared pieces ------------------------------------------------- */
+
+.mono { font-family: var(--f-mono); }
+.prose {
+  font-family: var(--f-body);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--c-text);
+}
+
+.terminal-btn {
+  font-family: var(--f-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.08em;
+  color: var(--c-text);
+  background: transparent;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--s-2) var(--s-5);
+  transition: background var(--d-fast) var(--ease-out),
+              color var(--d-fast) var(--ease-out),
+              border-color var(--d-fast) var(--ease-out),
+              box-shadow var(--d-fast) var(--ease-out);
+}
+
+.terminal-btn:hover,
+.terminal-btn:focus-visible {
+  color: var(--c-accent);
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 1px var(--c-accent-glow), 0 0 18px -6px var(--c-accent);
+}
+
+.terminal-btn:active {
+  background: rgba(255, 174, 87, 0.12);
+}
+
+/* Missing-image placeholder. Rendered by js/content.js when a file in the
+   image manifest is absent, so a dropped file is a one-step swap. */
+.img-placeholder {
+  display: grid;
+  place-items: center;
+  gap: var(--s-1);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #1c1916 0 10px,
+      #231e19 10px 20px
+    );
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--radius);
+  color: var(--c-faint);
+  font-family: var(--f-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-align: center;
+  padding: var(--s-4);
+}
+
+.img-placeholder b {
+  color: var(--c-dim);
+  font-weight: 500;
+}

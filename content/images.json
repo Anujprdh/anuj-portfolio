@@ -1,0 +1,214 @@
+{
+  "_comment": "Image manifest. Every image on the site is referenced by key, never by raw path. A missing file renders a labelled placeholder box at the right aspect ratio instead of a broken image. 'preload: true' means the boot progress bar waits for it.",
+  "placeholderPalette": [
+    "#1c1916",
+    "#231e19"
+  ],
+  "images": {
+    "workbench": {
+      "src": "assets/img/workbench.jpg",
+      "alt": "A warm, lamp-lit desk at night: a silver LCD monitor, a yellow table lamp standing on a stack of three hardcover books, a white keyboard, a black mouse, and a window with a security grille behind.",
+      "w": 2400,
+      "h": 1350,
+      "label": "DESK PHOTO",
+      "preload": true
+    },
+    "portrait": {
+      "src": "assets/img/portrait.jpg",
+      "alt": "Anuj Pradhan.",
+      "w": 800,
+      "h": 800,
+      "label": "PHOTO OF ANUJ"
+    },
+    "impactiq-thumb": {
+      "src": "assets/img/projects/impactiq-thumb.jpg",
+      "alt": "The ImpactIQ test bench.",
+      "w": 640,
+      "h": 400,
+      "label": "IMPACTIQ THUMB"
+    },
+    "impactiq-1": {
+      "src": "assets/img/projects/impactiq-1.jpg",
+      "alt": "The ImpactIQ rig assembled on the bench.",
+      "w": 1600,
+      "h": 1000,
+      "label": "IMPACTIQ PHOTO 1"
+    },
+    "impactiq-2": {
+      "src": "assets/img/projects/impactiq-2.jpg",
+      "alt": "ImpactIQ sensor and controller wiring.",
+      "w": 1600,
+      "h": 1000,
+      "label": "IMPACTIQ PHOTO 2"
+    },
+    "impactiq-3": {
+      "src": "assets/img/projects/impactiq-3.jpg",
+      "alt": "The ImpactIQ IoT dashboard showing a test run.",
+      "w": 1600,
+      "h": 1000,
+      "label": "IMPACTIQ DASHBOARD"
+    },
+    "api-thumb": {
+      "src": "assets/img/projects/api-thumb.jpg",
+      "alt": "The API project front end.",
+      "w": 640,
+      "h": 400,
+      "label": "API THUMB"
+    },
+    "api-1": {
+      "src": "assets/img/projects/api-1.png",
+      "alt": "Screenshot of the React front end.",
+      "w": 1600,
+      "h": 1000,
+      "label": "API SCREENSHOT 1"
+    },
+    "api-2": {
+      "src": "assets/img/projects/api-2.png",
+      "alt": "Screenshot of the FastAPI interactive docs.",
+      "w": 1600,
+      "h": 1000,
+      "label": "API SCREENSHOT 2"
+    },
+    "studentdb-thumb": {
+      "src": "assets/img/projects/studentdb-thumb.jpg",
+      "alt": "The student database running in a terminal.",
+      "w": 640,
+      "h": 400,
+      "label": "STUDENT DB THUMB"
+    },
+    "studentdb-1": {
+      "src": "assets/img/projects/studentdb-1.png",
+      "alt": "Terminal session showing records being added and listed.",
+      "w": 1600,
+      "h": 1000,
+      "label": "STUDENT DB SCREENSHOT"
+    },
+    "rectifier-thumb": {
+      "src": "assets/img/projects/rectifier-thumb.jpg",
+      "alt": "The rectifier circuit on a breadboard.",
+      "w": 640,
+      "h": 400,
+      "label": "RECTIFIER THUMB"
+    },
+    "rectifier-1": {
+      "src": "assets/img/projects/rectifier-1.jpg",
+      "alt": "The full-wave rectifier built on a breadboard.",
+      "w": 1600,
+      "h": 1000,
+      "label": "RECTIFIER PHOTO 1"
+    },
+    "rectifier-2": {
+      "src": "assets/img/projects/rectifier-2.jpg",
+      "alt": "Multimeter reading the rectifier output.",
+      "w": 1600,
+      "h": 1000,
+      "label": "RECTIFIER PHOTO 2"
+    },
+    "cube-thumb": {
+      "src": "assets/img/projects/cube-thumb.jpg",
+      "alt": "The spinning cube renderer.",
+      "w": 640,
+      "h": 400,
+      "label": "CUBE THUMB"
+    },
+    "og": {
+      "src": "assets/img/og-card.jpg",
+      "alt": "Anuj Pradhan — portfolio.",
+      "w": 1200,
+      "h": 630,
+      "label": "SOCIAL CARD"
+    },
+    "wave": {
+      "src": "assets/img/wave.gif",
+      "alt": "An animated waving hand.",
+      "still": "assets/img/wave-still.png",
+      "w": 240,
+      "h": 240,
+      "label": "WAVING GIF"
+    }
+  },
+  "screen": {
+    "_comment": "Where the monitor's screen sits inside workbench.jpg. left/top/width/height are 0-1 fractions of the photo and give the screen's BOUNDING box. The screen itself is not square to the camera, so 'corners' gives its true four corners as percentages of that box, clockwise from top-left, and the overlay is clipped to them. skewDeg tilts the text to match. All measured off the photo's own pixels; re-measure if the crop changes.",
+    "left": 0.2585,
+    "top": 0.1437,
+    "width": 0.2966,
+    "height": 0.5301,
+    "corners": [
+      [0, 11.16],
+      [100, 0],
+      [100, 82.58],
+      [0, 100]
+    ],
+    "skewDeg": -8.2
+  },
+  "hotspots": {
+    "_comment": "Clickable objects in workbench.jpg. Same 0-1 fraction system as screen. 'target' is the window the OS opens; null means decoration only, drawn by nothing yet. Read off a fractional grid laid over the photo — nudge any value here, no code change.",
+    "items": [
+      {
+        "id": "monitor",
+        "target": "os",
+        "label": "Enter",
+        "hint": "Open the desktop",
+        "left": 0.245,
+        "top": 0.128,
+        "width": 0.33,
+        "height": 0.562
+      },
+      {
+        "id": "books",
+        "target": "about",
+        "label": "About",
+        "hint": "Education and certifications",
+        "left": 0.578,
+        "top": 0.49,
+        "width": 0.225,
+        "height": 0.21
+      },
+      {
+        "id": "cards",
+        "target": "projects",
+        "label": "Projects",
+        "hint": "Saved work",
+        "left": 0.799,
+        "top": 0.55,
+        "width": 0.079,
+        "height": 0.054
+      },
+      {
+        "id": "keyboard",
+        "target": "contact",
+        "label": "Contact",
+        "hint": "Send a message",
+        "left": 0.257,
+        "top": 0.755,
+        "width": 0.318,
+        "height": 0.208
+      },
+      {
+        "id": "lamp",
+        "target": "resume",
+        "label": "Resume",
+        "hint": "The short version",
+        "left": 0.625,
+        "top": 0.02,
+        "width": 0.12,
+        "height": 0.478
+      },
+      {
+        "id": "mouse",
+        "target": null,
+        "label": "Mouse",
+        "hint": "",
+        "left": 0.609,
+        "top": 0.725,
+        "width": 0.095,
+        "height": 0.102
+      }
+    ]
+  },
+  "lamp": {
+    "_comment": "Centre of the lamp's warm glow, as 0-1 fractions of the photo. Drives the CSS light wash over the scene.",
+    "x": 0.685,
+    "y": 0.184
+  }
+}

@@ -27,9 +27,14 @@ Say the word if you'd rather move any of these.
 
 ## Features
 - Deep links: `#/projects/impactiq` opening that window directly, so a project
-  can be linked in an application. Needs the window manager first (Phase 3).
-- A `?nointro` query parameter for sending someone straight to the OS.
+  can be linked in an application. The window manager is in place now, and
+  `?nointro=os&open=<id>` already does most of it — this is the tidy URL form.
+- Window resizing by the bottom-right corner. Dragging, focus, minimise and
+  maximise are done; resize is the one classic behaviour still missing.
+- A Start menu behind the START button. It opens the Welcome window today.
 - If the waving GIF works, a second idle GIF that fires after 30s of no input.
+- A wallpaper pattern or logo on the desktop, the way every machine of that era
+  had one. Plain teal is honest but a little bare.
 - Sound: a soft CRT power-on thunk and key clicks, **off by default**, with a
   persistent mute toggle. Never auto-play.
 - A real `konami`-style easter egg in the OS — a terminal window that accepts a

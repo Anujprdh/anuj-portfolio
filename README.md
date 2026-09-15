@@ -94,6 +94,13 @@ Then add `myproject-thumb` and each gallery key to `content/images.json`.
 there first if you need it). Set `"github": null` for a hardware project with
 no repo. **That's it — no code change.**
 
+### Skipping the intro
+
+`?nointro` goes straight to the desk scene, `?nointro=os` straight to the
+desktop, and `?nointro=os&open=projects` opens a window on arrival. Useful for
+linking someone directly to the work, and for not sitting through the boot
+sequence on every reload while building.
+
 ### Adding an image
 
 Every image is referenced by a *key*, never by a path. Add an entry to
@@ -143,7 +150,7 @@ manifest already points at these exact filenames.
 | File to supply | Path | Target size | Notes |
 |---|---|---|---|
 | **Desk photo — bigger version** | `assets/img/workbench.jpg` | **2400 × 1350** (16:9), JPEG **quality 75–80, under 450 KB** | **Supplied, but at 735 × 414 — about a tenth of the pixels it needs.** It is the full-bleed background of the entire scene, so on a normal laptop it is being blown up roughly 2× and on a Retina screen 4×, which is why it looks soft. Everything is built and measured against it; dropping in a larger export of the *same framing* is a one-file swap with no code change. **Send the original at whatever size the camera made it and I'll compress it.** |
-| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside your name on the monitor screen. See "About the GIF" below. |
+| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" in the Welcome window. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
 | Photo of you | `assets/img/portrait.jpg` | 800 × 800 square, under 120 KB | About window |
 | ImpactIQ thumb | `assets/img/projects/impactiq-thumb.jpg` | 640 × 400, under 90 KB | Project grid card |
 | ImpactIQ photos ×3 | `assets/img/projects/impactiq-1/-2/-3.jpg` | 1600 × 1000, under 250 KB each | Rig, wiring, dashboard |
@@ -218,15 +225,15 @@ css/
   reset.css           Browser defaults flattened
   theme.css           EVERY colour, font, space, easing curve — edit here
   scene.css           Boot sequence + workbench stage
-  os.css              Retro desktop shell            (Phase 3)
+  os.css              Retro desktop shell + window contents
   responsive.css      Breakpoints; mobile is a separate path, not a squeeze
 js/
   utils.js            Shared helpers, on window.AP.util
   content.js          JSON loading + the image manifest
   boot.js             Boot sequence and START card
   scene.js            Workbench, parallax, hotspots   (Phase 2)
-  os.js               Desktop shell                   (Phase 3)
-  windows.js          Window manager                  (Phase 3)
+  os.js               Desktop shell and what is in each window
+  windows.js          Window manager: open/focus/drag/minimise/close
 content/              All copy, as JSON
 assets/img/           Photos and screenshots
 assets/icons/         Hand-drawn SVG — no icon library
@@ -245,7 +252,7 @@ share one global, `window.AP`. Load order is set in `index.html` and matters:
 - [x] **Phase 0** — scaffold, content layer, image manifest
 - [x] **Phase 1** — preloader and boot sequence
 - [x] **Phase 2** — workbench scene, parallax, hotspots, camera push
-- [ ] **Phase 3** — OS shell, windows, taskbar, CRT
+- [x] **Phase 3** — OS shell, windows, taskbar, CRT
 - [ ] **Phase 4** — content windows
 - [ ] **Phase 5** — mobile path, accessibility, performance
 - [ ] **Phase 6** — handoff

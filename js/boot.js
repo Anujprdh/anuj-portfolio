@@ -207,6 +207,26 @@
     pct = $('#boot-pct');
     statusEl = $('#boot-status');
 
+    /* ?nointro sends a visitor straight past the sequence — useful for linking
+       someone directly to the work, and the only way to reach the scene during
+       development without sitting through the boot every reload.
+       ?nointro=os goes one further and opens the desktop. */
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('nointro')) {
+      try {
+        await AP.content.loadAll();
+      } catch (error) {
+        statusEl.textContent = 'ERROR';
+        buildErrorCard(error);
+        return;
+      }
+      $('#boot').remove();
+      document.body.dataset.stage = 'scene';
+      AP.scene.enter();
+      if (params.get('nointro') === 'os') AP.scene.skipToOS(params.get('open'));
+      return;
+    }
+
     const skipBtn = $('#boot-skip');
     let skipped = false;
 

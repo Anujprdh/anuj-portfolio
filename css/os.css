@@ -1,10 +1,344 @@
 /* ---------------------------------------------------------------------------
-   os.css — the retro desktop shell: monitor frame, window chrome, taskbar,
-   desktop icons, CRT overlay.
+   os.css — the retro desktop: window chrome, taskbar, desktop icons, CRT.
 
-   Phase 3 fills this in. Kept as a stub with the layer variables already
-   declared so nothing has to be renamed later.
+   The palette here deliberately breaks from the rest of the site. Everything
+   outside the monitor is a dark room; the monitor is a lit screen in it, so the
+   OS is light, warm grey and high-contrast. That contrast is the whole reason
+   the desk scene reads as a photograph with a real screen in it.
+
+   All tokens are scoped to .os-shell rather than :root so nothing leaks into
+   the boot screen or the scene.
    --------------------------------------------------------------------------- */
+
+.os-shell {
+  /* Chrome: warm grey with a bevel above and below every raised edge. */
+  --ui:        #cfc8b8;
+  --ui-hi:     #efeade;   /* bevel light source, top-left */
+  --ui-lo:     #7a7365;   /* bevel shadow, bottom-right */
+  --ui-line:   #5d5749;
+
+  --paper:     #f5f2e9;   /* window body */
+  --ink:       #17140f;
+  --ink-dim:   #5c5446;
+
+  --bar:       linear-gradient(180deg, #c8802f 0%, #a05f22 100%);
+  --bar-idle:  linear-gradient(180deg, #a49c8c 0%, #8b8474 100%);
+  --bar-ink:   #fffaf0;
+
+  --desk:      #1d4f52;   /* the teal every machine of this era shipped with */
+  --desk-deep: #123437;
+
+  --sel:       #c8802f;
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   DESKTOP
+   ========================================================================= */
+
+.os-desktop {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 100% at 22% 8%, rgba(255, 255, 255, 0.07), transparent 60%),
+    linear-gradient(160deg, var(--desk) 0%, var(--desk-deep) 100%);
+}
+
+.os-icons {
+  position: absolute;
+  inset: 12px auto 12px 12px;
+  z-index: 1;
+  width: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.os-icon {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  background: none;
+  border: 1px dotted transparent;
+  color: #eaf3f2;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  cursor: pointer;
+}
+
+.os-icon__glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  color: #23302f;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+}
+
+.os-icon__label {
+  /* A dark halo so the label stays legible whatever it sits on. */
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.os-icon:hover,
+.os-icon:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: none;
+}
+
+.os-icon:hover .os-icon__label,
+.os-icon:focus-visible .os-icon__label {
+  background: var(--sel);
+  color: #17140f;
+  text-shadow: none;
+}
+
+.os-windows {
+  position: absolute;
+  inset: 0 0 0 116px;   /* the icon column is not a drop zone */
+}
+
+/* =========================================================================
+   WINDOWS
+   ========================================================================= */
+
+.win {
+  position: absolute;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 260px;
+  min-height: 140px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+.win[data-state="min"] { display: none; }
+.win[data-state="max"] { box-shadow: none; }
+.win.is-dragging { user-select: none; }
+
+.win__bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 4px 4px 7px;
+  margin: 2px;
+  background: var(--bar-idle);
+  color: var(--bar-ink);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: grab;
+  touch-action: none;   /* the drag is ours, not the browser's scroll */
+}
+
+.win.is-active .win__bar { background: var(--bar); }
+.win.is-dragging .win__bar { cursor: grabbing; }
+
+.win__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.win__btns {
+  display: flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.win__btn {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 17px;
+  padding: 0;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.win__btn:active {
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+}
+
+.win__btn--close:hover { background: #d4643f; color: #fff; }
+
+.win__body {
+  margin: 0 2px 2px;
+  background: var(--paper);
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);  /* inset */
+  overflow: auto;
+  padding: 16px 18px;
+}
+
+/* =========================================================================
+   TASKBAR
+   ========================================================================= */
+
+.os-taskbar {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--ui);
+  border-top: 2px solid var(--ui-hi);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.os-start,
+.os-task,
+.os-tray__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.os-start { font-weight: 700; flex: 0 0 auto; }
+.os-start__glyph { font-size: 13px; color: var(--sel); }
+
+.os-tasks {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.os-task {
+  flex: 0 1 172px;
+  min-width: 0;
+  letter-spacing: 0.02em;
+}
+
+.os-task__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A pressed-in task is the one you are looking at. */
+.os-task.is-active,
+.os-start:active,
+.os-tray__btn:active {
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  background: #c2bbac;
+}
+
+.os-tray {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 8px;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+}
+
+.os-tray__btn { padding: 2px 6px; font-size: 10px; }
+
+.os-clock {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+}
+
+/* =========================================================================
+   CRT OVERLAY
+   ========================================================================= */
+
+.os-crt {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.16) 0 1px,
+      rgba(0, 0, 0, 0) 1px 3px
+    );
+}
+
+/* The glass itself: darker into the corners, brighter in the middle. */
+.os-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 110% at 50% 45%,
+    rgba(255, 255, 255, 0.05) 0%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.30) 100%
+  );
+}
+
+.os-shell.crt-off .os-crt { display: none; }
+
+/* =========================================================================
+   THE PREVIEW ON THE MONITOR
+
+   The desktop is laid out at a fixed virtual size and scaled by --k, set from
+   os.js. Scaling rather than reflowing means the miniature on the glass has
+   exactly the proportions of the real thing — a reflowed one would rearrange
+   itself and stop matching what the click opens.
+   ========================================================================= */
+
+.os-preview {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.os-preview__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(var(--k, 1));
+  transform-origin: top left;
+}
+
+/* =========================================================================
+   FULL-SCREEN HOST
+   ========================================================================= */
 
 #os {
   position: fixed;
@@ -13,16 +347,358 @@
   display: none;
 }
 
-#os.is-active { display: grid; place-items: center; background: var(--c-bg); }
+#os.is-active { display: block; }
 
-/* Temporary landing pad so the camera push from Phase 2 arrives somewhere
-   visible. Phase 3 replaces this block entirely. */
-.os__pending {
-  color: var(--c-faint);
+/* =========================================================================
+   WINDOW CONTENTS
+
+   Body copy is the serif; everything structural stays mono. Long prose in a
+   monospace face is tiring, and these windows hold real paragraphs.
+   ========================================================================= */
+
+.doc { max-width: 68ch; }
+
+.doc__p {
+  font-family: var(--f-body);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.doc__kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+
+.doc__section { margin-top: 20px; }
+
+.doc__h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding-bottom: 4px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.doc__list {
+  margin: 0 0 10px 18px;
+  font-family: var(--f-body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.doc__list li { margin-bottom: 5px; }
+
+.doc__note {
+  font-size: 12px;
+  color: var(--ink-dim);
+  border-left: 3px solid var(--sel);
+  padding-left: 9px;
+  margin-top: 12px;
+}
+
+.doc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.doc__lede {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.doc__portrait { flex: 0 0 120px; }
+
+.portrait,
+.doc__portrait .img-placeholder {
+  width: 120px;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+}
+
+.btn-link {
+  display: inline-block;
+  padding: 5px 12px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
   font-family: var(--f-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: 0.12em;
-  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-link:hover { background: var(--sel); color: #fff; }
+.btn-link:active { border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo); }
+
+/* --- Chips --------------------------------------------------------------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  list-style: none;
+}
+
+.chip {
+  padding: 3px 8px;
+  background: #e6e1d3;
+  border: 1px solid var(--ui-lo);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+/* --- Experience ---------------------------------------------------------- */
+
+.role { margin-bottom: 22px; }
+
+.role__title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.role__meta { font-size: 12px; color: var(--ink-dim); }
+
+.role__dates {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 8px;
+}
+
+/* --- Project cards ------------------------------------------------------- */
+
+.cards {
   display: grid;
-  gap: var(--s-3);
+  gap: 10px;
+  list-style: none;
+  margin-top: 12px;
+}
+
+.card {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px;
+  background: #ece7da;
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.card:hover { background: #f6f1e4; border-color: var(--sel); }
+.card:active { border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo); }
+
+.card__thumb {
+  flex: 0 0 92px;
+  display: block;
+}
+
+.card__thumb img,
+.card__thumb .img-placeholder {
+  width: 92px;
+  display: block;
+  border: 1px solid var(--ui-lo);
+}
+
+.card__text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.card__title { font-size: 14px; font-weight: 700; }
+
+.card__sub {
+  font-size: 11px;
+  color: var(--ink-dim);
+  letter-spacing: 0.03em;
+}
+
+.card__summary {
+  font-family: var(--f-body);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+.card__tags {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-top: 3px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.gallery__img,
+.gallery .img-placeholder {
+  width: 100%;
+  border: 1px solid var(--ui-lo);
+}
+
+/* --- Contact form -------------------------------------------------------- */
+
+.form { display: grid; gap: 10px; margin-top: 14px; max-width: 42ch; }
+
+.form__row { display: grid; gap: 4px; }
+
+.form__row span {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.form input,
+.form textarea {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  padding: 6px 8px;
+  background: #fffdf7;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  color: var(--ink);
+}
+
+.form input:focus,
+.form textarea:focus {
+  outline: 2px solid var(--sel);
+  outline-offset: 1px;
+}
+
+.form .btn-link { justify-self: start; }
+
+/* --- The welcome window -------------------------------------------------- */
+
+.home {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 14px;
+}
+
+.home__main { align-self: center; }
+
+.home__greeting {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.home__name {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 2px 0 4px;
+}
+
+.home__role {
+  font-size: 15px;
+  color: #a05f22;
+  letter-spacing: 0.02em;
+}
+
+.home__meta {
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 3px;
+}
+
+.home__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.home__nav-btn {
+  padding: 5px 11px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.home__nav-btn:hover { background: var(--sel); color: #fff; }
+.home__nav-btn:active { border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo); }
+
+.home__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.home__status .dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f8f4e;
+  box-shadow: 0 0 6px #2f8f4e;
+}
+
+/* At preview size a 1px scanline lands between device pixels and beats against
+   the skew into moire. The desk scene is not the place for it. */
+.os-preview .os-crt { display: none; }
+
+/* The preview desktop's contents are inset from the edges of the glass. The
+   monitor is photographed at an angle, so its left edge slopes inward at the
+   top and its corners are cut off by the clip — anything flush to an edge
+   loses a piece of itself. */
+.os-preview .win {
+  left: 12%;
+  top: 19%;
+  width: 74%;
+  height: 48%;
+}
+
+.os-preview .os-icons {
+  left: 5%;
+  top: 7%;
+}
+
+.home__greeting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home__wave {
+  width: 22px;
+  height: auto;
 }

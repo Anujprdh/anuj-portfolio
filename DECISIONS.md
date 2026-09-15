@@ -207,3 +207,75 @@ the bezel — and it is what gives keyboard users a focusable way in.
 **Parallax is skipped, not just shortened, for reduced motion and touch.**
 A pointer that cannot hover has nothing to track. The rAF loop also parks itself
 once the drift settles rather than running at 60fps forever.
+
+---
+
+## Phase 3 — The retro desktop
+
+**The monitor shows the real desktop, not a title card.**
+The screen used to hold a blue welcome panel and the OS only appeared after the
+camera push. It now shows the desktop itself, because that is what makes the
+scene read as a computer that is switched on rather than a poster of one. The
+same `buildShell()` renders both: once full size into `#os`, once inert and
+scaled down onto the glass. They cannot drift apart, because they are the same
+code — what you are looking at before you click is what you get.
+
+**The palette deliberately breaks from the rest of the site.**
+Everything outside the monitor is a dark room lit by one lamp. The OS is light,
+warm grey and high contrast — a lit screen in that room. Keeping the site's dark
+amber theme inside the monitor would have been more "consistent" and would have
+thrown away the one thing that sells the composite. All the OS tokens are scoped
+to `.os-shell` so none of it leaks into the boot screen or the scene.
+
+**The preview is scaled, not reflowed.**
+It is laid out at a fixed virtual width and scaled with a transform. A reflowed
+miniature would rearrange itself — different window sizes, wrapped chrome — and
+stop matching what the click opens. Its virtual HEIGHT is left to float so the
+scale stays uniform: the shell is a `1fr` desktop over an `auto` taskbar, so
+extra height is simply more desktop, and nothing is stretched.
+
+**The desktop is fitted to the quad's interior, not its bounding box.**
+Skewing a box the full height of the screen's bounding box pushes its
+lower-left corner out through the clip — which is exactly where the taskbar
+lives, so the taskbar vanished. The skewed box is sized to the average of the
+quad's two vertical edges and centred between them instead.
+
+**The glass unfolds during the camera push.**
+The clip opens out to a plain rectangle and the desktop straightens up while
+the stage scales, so what fills the viewport at the end is a square screen
+rather than a trapezoid full of tilted text. The alternative was snapping it
+square at the end of the move, which reads as a glitch.
+
+**No CRT scanlines on the preview.**
+At preview size a 1px scanline lands between device pixels and beats against
+the skew into moiré. It is on at full size, where it lands on whole pixels, and
+there is a switch for it in the tray.
+
+**Windows are `<section aria-label>`, not `role="dialog"`.**
+These are non-modal panes — several can be open, and the desktop behind them is
+still live. `dialog` would announce and trap them as modal, which would be a
+lie. Dragging uses Pointer Events with `setPointerCapture`, so mouse, pen and
+touch are one code path and the drag survives the pointer outrunning the bar.
+
+**Project detail windows are registered on demand.**
+One window per project, created the first time it is opened, so each can be
+focused, minimised and closed independently like anything else on the desktop
+rather than being a mode inside the Projects window.
+
+**Links to placeholder URLs are not rendered at all.**
+Every project still carries `PLACEHOLDER_` strings for its repo. A button that
+navigates to nothing is worse than no button, so `linkOut()` returns nothing
+until a real URL is there.
+
+**`?nointro` was built here rather than left in TODO.md.**
+It was already on the list, and without it the scene could not be reached in
+development without sitting through the whole boot sequence on every reload.
+`?nointro=os&open=projects` lands directly on a window.
+
+**Correction to Phase 2: the screen's side edges are not vertical.**
+The first fit assumed the glass had vertical left and right edges and only its
+top and bottom were tilted. It does not — the monitor is slightly rotated, and
+its left edge is about 5° off vertical, which is why the overlay still hung
+over the bezel on one side after Phase 2 called it done. All four edges are now
+line-fitted separately and intersected for the corners, so the quad in
+`images.json` is a real quadrilateral rather than a tilted rectangle.

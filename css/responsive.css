@@ -44,11 +44,6 @@
   .hotspot__label { display: none; }
 }
 
-/* On a narrow window the monitor is small enough that the denser lines stop
-   being legible before they stop fitting. Drop them rather than shrink them. */
-@media (max-width: 900px) {
-  .screen__focus,
-  .screen__location { display: none; }
-
-  .screen__inner { gap: 1cqmin; }
-}
+/* The desktop on the monitor is scaled, not reflowed, so it needs no
+   breakpoint of its own — it simply gets smaller. Phase 5 replaces the whole
+   scene below 900px anyway. */

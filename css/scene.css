@@ -359,190 +359,40 @@ body[data-stage="os"] .scene__stage {
 }
 
 /* --- The monitor screen ---------------------------------------------------
-   container-type: size makes this box a container query context, so the copy
-   inside is sized in cqmin — 1% of the box's shorter side. The text then
-   scales with the monitor instead of with the viewport, which is the only way
-   it stays correctly proportioned on the glass at every window size. */
+   What sits here is the real desktop from os.css, rendered inert and scaled
+   down. This element does one job: clip it to the monitor's true edges. Its
+   child .screen__skew does the other: tilt the desktop so it looks like it is
+   lying on the glass. They have to be separate elements, because the clip must
+   NOT be skewed or it stops landing on the photographed edges.
+   -------------------------------------------------------------------------- */
+
 .scene__screen {
   position: absolute;
   z-index: 1;
-  container-type: size;
   overflow: hidden;
   cursor: pointer;
-  /* A powered LCD, not a black hole: keeps the blue cast the photo's own
-     screen throws onto the desk and the keyboard. */
-  background:
-    radial-gradient(120% 130% at 50% 0%, rgba(96, 156, 214, 0.22), transparent 60%),
-    linear-gradient(170deg, #1b3b5a 0%, #16293f 55%, #101d2e 100%);
-  box-shadow:
-    inset 0 0 40px -8px rgba(120, 180, 240, 0.30),
-    inset 0 0 0 1px rgba(150, 195, 235, 0.14);
-  transition: box-shadow var(--d-base) var(--ease-out);
+  background: #0b1416;        /* behind the desktop, for the unfolding moment */
+  /* The screen is the brightest thing in a dark room, so it throws a little
+     light back out past its own edges. */
+  box-shadow: 0 0 6vmin -1vmin rgba(150, 200, 235, 0.22);
 }
 
-.scene__screen:hover {
-  box-shadow:
-    inset 0 0 52px -6px rgba(150, 200, 250, 0.42),
-    inset 0 0 0 1px rgba(180, 215, 245, 0.26);
-}
-
-/* Scanlines, sized in cq units so they stay fine as the monitor scales. */
-.scene__screen::after {
-  content: "";
+.screen__skew {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0) 0.5cqh,
-    rgba(0, 0, 0, 0.16) 0.75cqh,
-    rgba(0, 0, 0, 0) 1cqh
-  );
+  transform-origin: center;
 }
 
-/* Three bands: header, identity, actions.
-
-   The padding is asymmetric because the glass is a trapezoid and the copy is
-   skewed inside it. The skew pushes the left end of every line DOWN and the
-   right end UP by about 7% of the box, and the clip cuts the top-left and
-   bottom-right corners, so the top and bottom need more room than the sides or
-   the first and last lines clip against a corner. */
-.screen__inner {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 2cqmin;
-  padding: 10cqmin 7cqmin 12cqmin;
-  color: #dbe8f5;
-  font-family: var(--f-mono);
-  line-height: var(--lh-tight);
+/* Both halves of the unfold animate together with the camera: the clip opens
+   out to a plain rectangle while the desktop straightens up. */
+body[data-stage="pushing"] .scene__screen,
+body[data-stage="os"] .scene__screen {
+  transition: clip-path var(--d-camera) var(--ease-io);
 }
 
-.screen__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 3cqmin;
-  padding-bottom: 1.6cqmin;
-  border-bottom: 1px solid rgba(150, 195, 235, 0.22);
-  font-size: 2.2cqmin;
-  letter-spacing: 0.16em;
-  color: #7fa8cc;
-}
-
-.screen__status {
-  color: var(--c-green);
-  white-space: nowrap;
-}
-
-/* A lit indicator beside the availability line — the one piece of information
-   on this screen a visitor is actually looking for. */
-.screen__status::before {
-  content: "";
-  display: inline-block;
-  width: 1.4cqmin;
-  height: 1.4cqmin;
-  margin-right: 1.2cqmin;
-  border-radius: 50%;
-  background: var(--c-green);
-  box-shadow: 0 0 1.6cqmin var(--c-green);
-  vertical-align: middle;
-}
-
-.screen__body {
-  align-self: center;
-  display: grid;
-  gap: 1.3cqmin;
-}
-
-.screen__foot {
-  align-self: end;
-  display: grid;
-  gap: 2.2cqmin;
-}
-
-.screen__greeting {
-  display: flex;
-  align-items: center;
-  gap: 1.5cqmin;
-  font-size: 2.6cqmin;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #8fb6da;
-}
-
-.screen__wave {
-  width: 5cqmin;
-  height: auto;
-}
-
-.screen__name {
-  font-size: 7.4cqmin;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #f2f7fc;
-  text-shadow: 0 0 2.5cqmin rgba(140, 195, 245, 0.45);
-}
-
-.screen__role {
-  font-size: 3.2cqmin;
-  color: var(--c-accent);
-  letter-spacing: 0.02em;
-}
-
-.screen__focus,
-.screen__location {
-  font-size: 2.5cqmin;
-  color: #9dbdd8;
-  letter-spacing: 0.06em;
-}
-
-.screen__nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.4cqmin 3cqmin;
-  list-style: none;
-}
-
-.screen__nav-btn {
-  font-family: var(--f-mono);
-  font-size: 2.4cqmin;
-  letter-spacing: 0.14em;
-  color: #bcd6ec;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid rgba(160, 200, 235, 0.35);
-  padding: 0.4cqmin 0;
-  cursor: pointer;
-  transition: color var(--d-fast) var(--ease-out),
-              border-color var(--d-fast) var(--ease-out);
-}
-
-.screen__nav-btn:hover,
-.screen__nav-btn:focus-visible {
-  color: var(--c-accent);
-  border-bottom-color: var(--c-accent);
-}
-
-.screen__cta {
-  font-size: 2.2cqmin;
-  letter-spacing: 0.12em;
-  color: #7fa8cc;
-}
-
-/* The blinking block cursor from the boot screen, reused after the CTA. */
-.screen__cta::after {
-  content: "";
-  display: inline-block;
-  width: 1.5cqmin;
-  height: 2.2cqmin;
-  margin-left: 1cqmin;
-  background: var(--c-accent);
-  vertical-align: text-bottom;
-  animation: blink 1.05s steps(1, end) infinite;
+body[data-stage="pushing"] .screen__skew,
+body[data-stage="os"] .screen__skew {
+  transition: transform var(--d-camera) var(--ease-io);
 }
 
 /* --- Hotspots -------------------------------------------------------------
@@ -663,13 +513,7 @@ body[data-stage="pushing"] .scene__vignette {
   pointer-events: none;
 }
 
-body[data-stage="pushing"] .screen__inner {
-  opacity: 0;
-  transition: opacity calc(var(--d-camera) * 0.5) var(--ease-in);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .scene__lamp,
-  .hotspot__ring::after,
-  .screen__cta::after { animation: none; }
+  .hotspot__ring::after { animation: none; }
 }

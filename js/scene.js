@@ -38,6 +38,13 @@
   let rafId = null;
   let pushing = false;
 
+  /* The screen overlay and its two jobs: screenEl carries the clip onto the
+     monitor's real edges, skewEl tilts the desktop inside it. fitPreview
+     rescales the miniature desktop when the window size changes. */
+  let screenEl = null;
+  let skewEl = null;
+  let fitPreview = () => {};
+
   /* Target is where the pointer says to be, current is where we actually are;
      the gap between them is the whole parallax effect. Both are -1..1. */
   const target = { x: 0, y: 0 };
@@ -59,70 +66,44 @@
     return node;
   }
 
-  function buildScreen(screenGeom, copy) {
-    /* Three bands — header, identity, actions — rather than one centred block.
-       The screen is nearly square and a single stack left most of the glass
-       empty, which read as a small card floating on the monitor rather than as
-       a machine that is switched on and showing something. */
-    const inner = el('div', { class: 'screen__inner' }, [
-      el('div', { class: 'screen__head' }, [
-        el('span', { class: 'screen__header', text: copy.header }),
-        el('span', { class: 'screen__status', text: copy.status }),
-      ]),
+  function buildScreen(screenGeom) {
+    /* What sits on the glass is the real desktop — the same shell os.js builds
+       for full screen, rendered inert and scaled down — not a picture of it.
+       So the thing you are looking at before you click is the thing you get. */
+    const { frame, fit } = AP.os.buildPreview();
+    fitPreview = fit;
 
-      el('div', { class: 'screen__body' }, [
-        el('p', { class: 'screen__greeting' }, [
-          copy.greeting,
-          copy.wave ? AP.content.image('wave', {
-            class: 'screen__wave',
-            hideIfMissing: true,
-            alt: '',
-            eager: true,
-          }) : null,
-        ]),
-        el('h1', { class: 'screen__name', text: copy.name }),
-        el('p', { class: 'screen__role', text: copy.role }),
-        el('p', { class: 'screen__focus', text: copy.focus }),
-        el('p', { class: 'screen__location', text: copy.location }),
-      ]),
+    /* Two nested elements on purpose. The screen is a trapezoid in the
+       photograph, so the CLIP has to stay unskewed to land on its real edges,
+       while the desktop inside it is skewed to look like it is lying on the
+       glass. One element cannot do both. */
+    skewEl = el('div', { class: 'screen__skew' }, [frame]);
 
-      el('div', { class: 'screen__foot' }, [
-        el('ul', { class: 'screen__nav' },
-          copy.nav.map((label) =>
-            el('li', {}, [
-              el('button', {
-                type: 'button',
-                class: 'screen__nav-btn',
-                dataset: { target: label.toLowerCase() },
-              }, [label]),
-            ])
-          )
-        ),
-        el('p', { class: 'screen__cta', text: copy.cta }),
-      ]),
-    ]);
+    screenEl = el('div', { class: 'scene__screen', dataset: { target: 'os' } }, [skewEl]);
+    place(screenEl, screenGeom);
 
-    /* The whole screen is a target, so clicking the glass anywhere enters —
-       the nav buttons inside it win because onActivate takes the CLOSEST
-       [data-target] to whatever was actually clicked. Keyboard users get the
-       same entry from the monitor hotspot sitting behind this. */
-    const screen = el('div', { class: 'scene__screen', dataset: { target: 'os' } }, [inner]);
-    place(screen, screenGeom);
+    const corners = screenGeom.corners;
+    if (corners) {
+      screenEl.style.clipPath =
+        `polygon(${corners.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
 
-    /* The screen is a trapezoid in the photograph, not a rectangle, so no
-       single skew can sit on all four edges at once — matching the tilt always
-       left a sliver of the real screen along one edge and an overhang onto the
-       bezel along another. Clipping the box to the measured corners gives exact
-       edges, and the skew then only has to make the TEXT look like it is lying
-       on the glass, which it does well. That is why the two are on separate
-       elements: the clip must not be skewed with the copy. */
-    if (screenGeom.corners) {
-      const pts = screenGeom.corners.map(([x, y]) => `${x}% ${y}%`).join(', ');
-      screen.style.clipPath = `polygon(${pts})`;
+      /* The desktop must fill the QUAD, not the quad's bounding box. Skewing a
+         box the full height of the bounding box pushes its lower-left corner
+         out through the clip — which is exactly where the taskbar lives, so the
+         taskbar vanished. Size the skewed box to the average of the quad's two
+         vertical edges instead, centred on the midpoint between them, and the
+         whole desktop lands inside the glass. */
+      const [tl, tr, br, bl] = corners;
+      const leftH = bl[1] - tl[1];
+      const rightH = br[1] - tr[1];
+      const mid = ((tl[1] + bl[1]) / 2 + (tr[1] + br[1]) / 2) / 2;
+      const h = (leftH + rightH) / 2;
+      skewEl.style.top = `${(mid - h / 2).toFixed(3)}%`;
+      skewEl.style.height = `${h.toFixed(3)}%`;
     }
-    inner.style.transform = `skewY(${screenGeom.skewDeg || 0}deg)`;
+    skewEl.style.transform = `skewY(${screenGeom.skewDeg || 0}deg)`;
 
-    return screen;
+    return screenEl;
   }
 
   function buildHotspot(spot) {
@@ -148,7 +129,6 @@
 
   function build() {
     const images = AP.content.get('images');
-    const copy = AP.content.get('site').screen;
     const photo = AP.content.meta('workbench');
 
     geom = images.screen;
@@ -162,7 +142,7 @@
       el('div', { class: 'scene__hotspots' },
         images.hotspots.items.map(buildHotspot)
       ),
-      buildScreen(geom, copy),
+      buildScreen(geom),
     ]);
 
     /* Aspect ratio drives the cover sizing in CSS; the lamp position drives
@@ -177,6 +157,11 @@
       stage,
       el('div', { class: 'scene__vignette', 'aria-hidden': 'true' })
     );
+
+    /* The miniature desktop is scaled to the screen box, which is a fraction
+       of the viewport, so it has to be re-fitted whenever that changes. */
+    fitPreview();
+    window.addEventListener('resize', fitPreview);
   }
 
   /* --- Parallax ----------------------------------------------------------- */
@@ -265,6 +250,14 @@
        DRIFT% once multiplied by the zoom, so it unwinds as part of the move. */
     stage.style.setProperty('--px', '0%');
     stage.style.setProperty('--py', '0%');
+    /* The glass unfolds as the camera comes in: the clip opens out to a plain
+       rectangle and the desktop straightens up, so what fills the viewport at
+       the end is a square screen rather than a trapezoid full of tilted text. */
+    screenEl.style.clipPath = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+    skewEl.style.transform = 'skewY(0deg)';
+    skewEl.style.top = '0%';
+    skewEl.style.height = '100%';
+
     stage.style.setProperty('--zoom', k.toFixed(4));
     stage.style.setProperty('--tx', pct(-(geom.left + geom.width / 2 - 0.5)));
     stage.style.setProperty('--ty', pct(-(geom.top + geom.height / 2 - 0.5)));
@@ -311,5 +304,15 @@
     $('#scene').classList.add('is-active');
   }
 
-  AP.scene = { enter };
+  /* Used by ?nointro=os to land straight on the desktop, skipping the camera
+     move. Deep links into a specific window (TODO.md) will come through here. */
+  function skipToOS(target = null) {
+    pushing = true;
+    stopParallax();
+    document.body.dataset.stage = 'os';
+    $('#scene').classList.add('is-gone');
+    AP.os.enter(target);
+  }
+
+  AP.scene = { enter, skipToOS };
 })(window.AP);

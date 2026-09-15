@@ -10,12 +10,16 @@ choices, not yours. Each one is a `target` field in `content/images.json` →
 
 | Object in the photo | Opens | Why |
 |---|---|---|
-| **Monitor** | Enters the OS | The main path. Visually dominant, as specified. |
-| Stack of three books | About — education & certifications | Reference volumes; Seneca and the CCNA/Azure certs sit naturally here. |
-| Floppy disk / cards on the books | Projects | Saved work on removable media. |
+| **Monitor** | Enters the desktop | The main path. Visually dominant, as specified. |
+| Framed print above the monitor | Projects | Work put up on the wall to be looked at. |
+| Desk calendar, right | Experience | Dates and a history — the most literal match on the desk. |
 | Keyboard | Contact | Where you'd type a message from. |
-| Table lamp | Resume | It's the brightest thing on the desk; "here's the summary". |
-| Mouse | *nothing* — cursor easter egg only | Five hotspots is already the ceiling before the photo looks like a minefield. Its position is measured and sitting in the manifest, ready for the easter egg below. |
+| Headphones on the pegboard | Skills | The weakest of the six. Say the word and it can move. |
+| Glass, bottom right | About | "Sit down with a drink and read about me." |
+| Mouse | *nothing* — cursor easter egg only | Measured and sitting in the manifest, ready for the easter egg below. |
+
+Resume has no hotspot — it has a desktop icon like everything else, and a
+seventh marker started to make the photo look busy.
 
 Say the word if you'd rather move any of these.
 

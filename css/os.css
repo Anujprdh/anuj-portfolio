@@ -681,15 +681,15 @@
    top and its corners are cut off by the clip — anything flush to an edge
    loses a piece of itself. */
 .os-preview .win {
-  left: 12%;
-  top: 19%;
-  width: 74%;
-  height: 48%;
+  left: 9%;
+  top: 13%;
+  width: 77%;
+  height: 63%;
 }
 
 .os-preview .os-icons {
-  left: 5%;
-  top: 7%;
+  left: 4%;
+  top: 5%;
 }
 
 .home__greeting {

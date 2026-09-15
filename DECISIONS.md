@@ -279,3 +279,44 @@ its left edge is about 5° off vertical, which is why the overlay still hung
 over the bezel on one side after Phase 2 called it done. All four edges are now
 line-fitted separately and intersected for the corners, so the quad in
 `images.json` is a real quadrilateral rather than a tilted rectangle.
+
+---
+
+## Asset change — the second desk photo
+
+**The straight-on photo replaced the angled one (your call, and it removes a
+whole class of problem).** The first monitor was rotated and photographed at an
+angle, which is why its screen needed a four-corner clip, a skew on the copy
+inside it, and a fitted content box to keep the taskbar from being pushed out
+through the clip. This monitor faces the camera square on, so the screen is a
+plain rectangle: no `corners`, no `skewDeg`, no unfolding during the camera
+push. Several of the fiddliest pieces of Phase 2 and 3 are now simply unused.
+
+**The photo is CONTAINED, not covering.**
+It is 736 × 785 — taller than it is wide. Covering a 16:9 viewport with it means
+showing about 53% of its height, and the monitor and the keyboard are 59% apart,
+so there is no crop that keeps both. Cropping to the monitor would throw away
+the desk the scene is named after. So the whole photo is shown, fitted, and the
+surround is filled with a blurred, darkened, scaled-up copy of the photo itself
+— which reads as the unlit rest of the room rather than as letterboxing. The
+manifest says which behaviour a photo wants via `fit`, so a landscape
+replacement can go back to full-bleed without a code change.
+
+**The backdrop is a real `<img>`, not a pseudo-element.**
+It was a `::before` with `background-image: var(--backdrop)` first. The class
+and the custom property were both applied and it still painted nothing. Not
+worth more time to diagnose when an element does the job, is inspectable, and
+lets the stacking order be stated outright.
+
+**The desk clock is relit with the real time.**
+A clock frozen at the minute the shutter fired is exactly the detail that tells
+a visitor the whole scene is a flat picture. Its face is covered with live
+digits, hours above minutes as the real one reads, in the same blue. It is
+`aria-hidden` — a screen reader announcing the time on every tick is noise, and
+the taskbar carries a real clock. The tick is aligned to the top of each minute
+rather than polled on an interval, because minutes are all it shows.
+
+**The photo is credited on the page, not only in the README.**
+It is not Anuj's photograph and it is the first thing anyone sees. The credit
+string lives in the manifest next to the image, so it cannot drift away from
+the file it describes.

@@ -5,13 +5,15 @@
     "#231e19"
   ],
   "images": {
-    "workbench": {
-      "src": "assets/img/workbench.jpg",
-      "alt": "A warm, lamp-lit desk at night: a silver LCD monitor, a yellow table lamp standing on a stack of three hardcover books, a white keyboard, a black mouse, and a window with a security grille behind.",
-      "w": 2400,
-      "h": 1350,
+    "desk": {
+      "src": "assets/img/desktop.png",
+      "alt": "A softly lit desk at night: a widescreen monitor on a wooden riser, a mechanical keyboard and mouse on a pale deskmat, potted plants, a small digital clock, headphones on a pegboard, and framed prints on the wall behind, all washed in blue light.",
+      "w": 736,
+      "h": 785,
       "label": "DESK PHOTO",
-      "preload": true
+      "credit": "Photograph sourced from Pinterest.",
+      "preload": true,
+      "fit": "contain"
     },
     "portrait": {
       "src": "assets/img/portrait.jpg",
@@ -128,87 +130,98 @@
     }
   },
   "screen": {
-    "_comment": "Where the monitor's screen sits inside workbench.jpg. left/top/width/height are 0-1 fractions of the photo and give the screen's BOUNDING box. The screen is not square to the camera and is slightly rotated - its left edge is about 5 degrees off vertical - so 'corners' gives its four true corners as percentages of that box, clockwise from top-left, and the overlay is clipped to them. skewDeg tilts the text to match. All four edges were line-fitted from the photo's own pixels and intersected; re-measure if the crop changes.",
-    "left": 0.2541,
-    "top": 0.1408,
-    "width": 0.2979,
-    "height": 0.5313,
-    "corners": [
-      [0.0, 12.18],
-      [100.0, 0.0],
-      [98.46, 83.12],
-      [7.73, 100.0]
-    ],
-    "skewDeg": -8.8
+    "_comment": "Where the monitor screen sits inside the desk photo, as 0-1 fractions of it. This monitor faces the camera square on, so it is a plain rectangle: no corner list and no skew, unlike the previous photo. Measured off the photo pixels by finding the panel inside its bezel.",
+    "left": 0.2717,
+    "top": 0.2994,
+    "width": 0.4429,
+    "height": 0.2344
   },
   "hotspots": {
-    "_comment": "Clickable objects in workbench.jpg. Same 0-1 fraction system as screen. 'target' is the window the OS opens; null means decoration only, drawn by nothing yet. Read off a fractional grid laid over the photo — nudge any value here, no code change.",
+    "_comment": "Clickable objects in the desk photo, in the same 0-1 fractions. 'target' is the window the desktop opens; null means the object is measured but nothing is drawn for it. Read off a fractional grid laid over the photo - nudge any value here, no code change.",
     "items": [
       {
         "id": "monitor",
         "target": "os",
         "label": "Enter",
         "hint": "Open the desktop",
-        "left": 0.245,
-        "top": 0.128,
-        "width": 0.33,
-        "height": 0.562
+        "left": 0.241,
+        "top": 0.268,
+        "width": 0.452,
+        "height": 0.252
       },
       {
-        "id": "books",
-        "target": "about",
-        "label": "About",
-        "hint": "Education and certifications",
-        "left": 0.578,
-        "top": 0.49,
-        "width": 0.225,
-        "height": 0.21
-      },
-      {
-        "id": "cards",
+        "id": "prints",
         "target": "projects",
         "label": "Projects",
-        "hint": "Saved work",
-        "left": 0.799,
-        "top": 0.55,
-        "width": 0.079,
-        "height": 0.054
+        "hint": "Work on the wall",
+        "left": 0.312,
+        "top": 0.048,
+        "width": 0.197,
+        "height": 0.22
+      },
+      {
+        "id": "calendar",
+        "target": "experience",
+        "label": "Experience",
+        "hint": "Where I have worked",
+        "left": 0.839,
+        "top": 0.592,
+        "width": 0.112,
+        "height": 0.134
       },
       {
         "id": "keyboard",
         "target": "contact",
         "label": "Contact",
         "hint": "Send a message",
-        "left": 0.257,
-        "top": 0.755,
-        "width": 0.318,
-        "height": 0.208
+        "left": 0.224,
+        "top": 0.783,
+        "width": 0.363,
+        "height": 0.102
       },
       {
-        "id": "lamp",
-        "target": "resume",
-        "label": "Resume",
-        "hint": "The short version",
-        "left": 0.625,
-        "top": 0.02,
-        "width": 0.12,
-        "height": 0.478
+        "id": "headphones",
+        "target": "skills",
+        "label": "Skills",
+        "hint": "What I work with",
+        "left": 0.73,
+        "top": 0.312,
+        "width": 0.146,
+        "height": 0.159
+      },
+      {
+        "id": "drink",
+        "target": "about",
+        "label": "About",
+        "hint": "A bit about me",
+        "left": 0.846,
+        "top": 0.72,
+        "width": 0.095,
+        "height": 0.115
       },
       {
         "id": "mouse",
         "target": null,
         "label": "Mouse",
         "hint": "",
-        "left": 0.609,
-        "top": 0.725,
-        "width": 0.095,
-        "height": 0.102
+        "left": 0.649,
+        "top": 0.806,
+        "width": 0.092,
+        "height": 0.057
       }
     ]
   },
   "lamp": {
-    "_comment": "Centre of the lamp's warm glow, as 0-1 fractions of the photo. Drives the CSS light wash over the scene.",
-    "x": 0.685,
-    "y": 0.184
+    "_comment": "Centre of the desk lamp's warm glow, as 0-1 fractions of the photo.",
+    "x": 0.876,
+    "y": 0.414
+  },
+  "clock": {
+    "_comment": "The little digital clock on the riser. A live time is drawn over its face so it is not frozen at the minute the photo was taken. It shows hours above minutes, as the real one does.",
+    "left": 0.7486,
+    "top": 0.5682,
+    "width": 0.0625,
+    "height": 0.0624,
+    "hour12": false
   }
 }

@@ -266,6 +266,24 @@
   pointer-events: none;
 }
 
+/* The surround when the photo is CONTAINED rather than covering: a blurred,
+   darkened copy of the photo itself. It reads as the unlit rest of the room
+   the desk is standing in, where flat letterboxing would just read as bars.
+   Scaled up so the blur's soft edge never reaches the viewport. */
+.scene__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Scaled past the edges so the blur's own soft margin never reaches the
+     viewport and shows as a pale rim. */
+  transform: scale(1.15);
+  filter: blur(44px) saturate(1.3) brightness(0.55);
+  pointer-events: none;
+}
+
 .scene__stage {
   /* Defaults so the stage is still sane if JS has not set these yet. Real
      values come from the manifest via js/scene.js. */
@@ -288,6 +306,7 @@
      then add the overscan the parallax needs to move inside. */
   width:  calc(max(100vw, 100vh * var(--ar)) * var(--overscan));
   height: calc(max(100vh, 100vw / var(--ar)) * var(--overscan));
+  z-index: 1;
   /* Order is load-bearing. Reading right to left: translate the screen's
      centre onto the stage's centre, scale about that centre, then apply the
      parallax drift, then centre the whole stage in the viewport. Putting the
@@ -516,4 +535,69 @@ body[data-stage="pushing"] .scene__vignette {
 @media (prefers-reduced-motion: reduce) {
   .scene__lamp,
   .hotspot__ring::after { animation: none; }
+}
+
+/* --- The desk clock -------------------------------------------------------
+   Sits over the face of the clock in the photograph so it shows the real time
+   instead of the minute the photo was taken. Positioned from the manifest in
+   the same fractions as everything else on the desk.
+   -------------------------------------------------------------------------- */
+
+.scene__clock {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: #05080c;
+  overflow: hidden;
+  pointer-events: none;
+  /* container-type lets the digits size from the clock's own box rather than
+     the viewport, so they scale with the photo. */
+  container-type: size;
+}
+
+/* CONTAIN: the whole photo, fitted inside the viewport with a little air, with
+   the blurred backdrop above filling what is left. min() instead of max() is
+   the entire difference; the overscan is not needed because the photo no
+   longer has to reach the viewport edges for the parallax to have room. */
+#scene.is-contained .scene__stage {
+  width:  calc(min(100vw, 100vh * var(--ar)) * 0.94);
+  height: calc(min(100vh, 100vw / var(--ar)) * 0.94);
+  box-shadow: 0 3vmin 12vmin -4vmin rgba(0, 0, 0, 0.85);
+}
+
+/* The vignette belongs to the viewport when the photo covers it. Contained,
+   the photo has its own edges and a second darkening over the whole frame just
+   muddies the surround. */
+#scene.is-contained .scene__vignette { opacity: 0.45; }
+
+/* --- The desk clock, stacked ---------------------------------------------- */
+
+.clock__digits {
+  display: block;
+  line-height: 0.98;
+  font-family: var(--f-mono);
+  font-size: 42cqh;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: #7ad4ff;
+  text-shadow:
+    0 0 0.3em rgba(122, 212, 255, 0.95),
+    0 0 0.9em rgba(60, 160, 255, 0.6);
+}
+
+/* Photo credit. Deliberately quiet — legible if you look for it, invisible if
+   you are not. */
+.scene__credit {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-3);
+  z-index: 3;
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(236, 229, 219, 0.32);
+  pointer-events: none;
 }

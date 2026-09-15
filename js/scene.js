@@ -45,6 +45,10 @@
   let skewEl = null;
   let fitPreview = () => {};
 
+  /* The desk clock in the photograph, relit with the real time. */
+  let clockEl = null;
+  let clockTimer = null;
+
   /* Target is where the pointer says to be, current is where we actually are;
      the gap between them is the whole parallax effect. Both are -1..1. */
   const target = { x: 0, y: 0 };
@@ -106,6 +110,50 @@
     return screenEl;
   }
 
+  /* The photographed desk clock, running. Its face is covered with a live one
+     rather than being left frozen at whatever minute the shutter caught — a
+     stopped clock is the kind of detail that quietly tells a visitor the whole
+     scene is a flat picture.
+
+     Returns null when the manifest has no clock block, so a photo without one
+     simply has no clock and nothing else has to change. */
+  function buildClock(clockGeom) {
+    if (!clockGeom) return null;
+
+    const hh = el('span', { class: 'clock__digits' });
+    const mm = el('span', { class: 'clock__digits' });
+
+    /* aria-hidden: it is scenery. A screen reader announcing the time every
+       time it ticks would be noise, and the OS taskbar carries a real one. */
+    /* Hours above minutes, stacked, because that is how the clock in the
+       photograph reads — one pair of digits per row, not HH:MM on a line. */
+    const node = el('div', { class: 'scene__clock', 'aria-hidden': 'true' }, [hh, mm]);
+    place(node, clockGeom);
+    if (clockGeom.skewDeg) node.style.transform = `skewY(${clockGeom.skewDeg}deg)`;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const paint = () => {
+      const now = new Date();
+      let h = now.getHours();
+      if (clockGeom.hour12) h = h % 12 || 12;
+      hh.textContent = pad(h);
+      mm.textContent = pad(now.getMinutes());
+    };
+    paint();
+
+    /* It only shows hours and minutes, so align the tick to the top of the
+       next minute instead of polling on an arbitrary interval. */
+    const align = () => {
+      const ms = 60000 - (Date.now() % 60000);
+      clockTimer = setTimeout(() => { paint(); align(); }, ms + 50);
+    };
+    if (clockTimer) clearTimeout(clockTimer);
+    align();
+
+    clockEl = node;
+    return node;
+  }
+
   function buildHotspot(spot) {
     /* Geometry for the decorative objects is measured and kept in the manifest,
        but nothing is drawn for them yet — a disabled button that announces
@@ -129,7 +177,7 @@
 
   function build() {
     const images = AP.content.get('images');
-    const photo = AP.content.meta('workbench');
+    const photo = AP.content.meta('desk');
 
     geom = images.screen;
 
@@ -137,8 +185,9 @@
        monitor hotspot: the hotspot then only catches the bezel around the
        glass, and the nav buttons on the glass stay clickable. */
     stage = el('div', { class: 'scene__stage' }, [
-      AP.content.image('workbench', { eager: true, class: 'scene__photo' }),
+      AP.content.image('desk', { eager: true, class: 'scene__photo' }),
       el('div', { class: 'scene__lamp', 'aria-hidden': 'true' }),
+      buildClock(images.clock),
       el('div', { class: 'scene__hotspots' },
         images.hotspots.items.map(buildHotspot)
       ),
@@ -153,9 +202,29 @@
     stage.style.setProperty('--lamp-x', pct(images.lamp.x));
     stage.style.setProperty('--lamp-y', pct(images.lamp.y));
 
-    $('#scene').replaceChildren(
+    const sceneEl = $('#scene');
+
+    /* A portrait photograph cannot cover a landscape viewport without throwing
+       away either the top or the bottom of the desk, so the manifest says which
+       it wants. 'contain' shows the whole photo and fills the surround with a
+       blurred, darkened copy of itself — which reads as the dark room the desk
+       is standing in rather than as empty letterboxing. */
+    const contained = photo.fit === 'contain';
+    sceneEl.classList.toggle('is-contained', contained);
+
+    sceneEl.replaceChildren(
+      contained
+        ? el('img', {
+            class: 'scene__backdrop', src: photo.src, alt: '',
+            'aria-hidden': 'true', decoding: 'async',
+          })
+        : null,
       stage,
-      el('div', { class: 'scene__vignette', 'aria-hidden': 'true' })
+      el('div', { class: 'scene__vignette', 'aria-hidden': 'true' }),
+      /* Photo credit, if the manifest carries one. Kept small and out of the
+         way, but on the page rather than only in the README — the photograph
+         is the first thing a visitor sees and it is not Anuj's. */
+      photo.credit ? el('p', { class: 'scene__credit', text: photo.credit }) : null
     );
 
     /* The miniature desktop is scaled to the screen box, which is a fraction

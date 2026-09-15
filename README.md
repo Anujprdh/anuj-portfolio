@@ -126,19 +126,27 @@ The bottom of `content/images.json` describes where things are **inside the desk
 photo**, as 0–1 fractions of it — `0.5` means halfway across. Nothing here is
 duplicated in the CSS, so these are the only numbers to change.
 
-- **`screen`** — the monitor's glass. `left/top/width/height` give its bounding
-  box; `corners` gives its true four corners as percentages of that box, because
-  the monitor is not square to the camera and the overlay is clipped to them;
-  `skewDeg` tilts the text to match. All of it was measured off the photo's own
-  pixels. Only worth touching if the photo is re-cropped.
+- **`screen`** — the monitor's glass, where the desktop is drawn. This monitor
+  faces the camera square on, so it is a plain rectangle with no corner list and
+  no skew. Measured off the photo's own pixels. Only worth touching if the photo
+  is re-cropped.
+- **`clock`** — the face of the little digital clock on the riser. A live time
+  is drawn over it so it is not frozen at the minute the photo was taken.
 - **`hotspots.items`** — the clickable objects. Change a `target` to point an
   object at a different window, or nudge `left/top/width/height` to move the
   box. `"target": null` means the object is measured but nothing is drawn for it.
 - **`lamp`** — the centre of the warm light wash over the scene.
 
-The current map is monitor → the desktop, books → About, the cards → Projects,
-keyboard → Contact, lamp → Resume. Every section is also reachable from the nav
-on the monitor itself, so nothing is ever only behind a hotspot.
+The current map is monitor → the desktop, the wall print → Projects, the desk
+calendar → Experience, keyboard → Contact, headphones → Skills, and the glass →
+About. Every section also has an icon on the desktop itself, so nothing is ever
+only reachable behind a hotspot.
+
+The photo also declares `"fit": "contain"`. It is taller than it is wide, and
+covering a widescreen viewport with it would crop away either the wall prints or
+the keyboard, so the whole photo is shown and the surround is filled with a
+blurred, darkened copy of itself. A landscape photo can set `"fit": "cover"` to
+go full-bleed instead.
 
 ---
 
@@ -149,7 +157,7 @@ manifest already points at these exact filenames.
 
 | File to supply | Path | Target size | Notes |
 |---|---|---|---|
-| **Desk photo — bigger version** | `assets/img/workbench.jpg` | **2400 × 1350** (16:9), JPEG **quality 75–80, under 450 KB** | **Supplied, but at 735 × 414 — about a tenth of the pixels it needs.** It is the full-bleed background of the entire scene, so on a normal laptop it is being blown up roughly 2× and on a Retina screen 4×, which is why it looks soft. Everything is built and measured against it; dropping in a larger export of the *same framing* is a one-file swap with no code change. **Send the original at whatever size the camera made it and I'll compress it.** |
+| **Desk photo — bigger version** | `assets/img/desktop.png` | **~1600 × 1700**, JPEG **quality 75–80, under 450 KB** | **Supplied, but at 736 × 785**, so it is being blown up roughly 2× and looks soft. Everything is measured against this exact framing, so a larger version of *the same image* is a one-file swap with no code change. It is also a 780 KB PNG — the same picture as a JPEG would be a fraction of that, and it is the one asset the boot bar waits on. |
 | Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" in the Welcome window. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
 | Photo of you | `assets/img/portrait.jpg` | 800 × 800 square, under 120 KB | About window |
 | ImpactIQ thumb | `assets/img/projects/impactiq-thumb.jpg` | 640 × 400, under 90 KB | Project grid card |

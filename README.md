@@ -64,6 +64,7 @@ makes a project-subfolder URL like that work. Don't change them to absolute.
 | `content/projects.json` | Every project |
 | `content/skills.json` | Skill drawers and their contents |
 | `content/contact.json` | Contact copy and the Formspree endpoint |
+| `content/music.json` | What you listen to — **every string in it is a placeholder** |
 | `content/images.json` | The image manifest, plus where the monitor screen and the clickable objects sit inside the desk photo — see below |
 
 ### Adding a project
@@ -137,16 +138,34 @@ duplicated in the CSS, so these are the only numbers to change.
   box. `"target": null` means the object is measured but nothing is drawn for it.
 - **`lamp`** — the centre of the warm light wash over the scene.
 
-The current map is monitor → the desktop, the wall print → Projects, the desk
-calendar → Experience, keyboard → Contact, headphones → Skills, and the glass →
-About. Every section also has an icon on the desktop itself, so nothing is ever
-only reachable behind a hotspot.
+The current map is monitor → the desktop, the green wall calendar → Projects,
+the desk calendar → Experience, keyboard → Search, headphones → Music, and the
+glass → About. Every section also has an icon on the desktop itself, so nothing
+is ever only reachable behind a hotspot.
 
-The photo also declares `"fit": "contain"`. It is taller than it is wide, and
-covering a widescreen viewport with it would crop away either the wall prints or
-the keyboard, so the whole photo is shown and the surround is filled with a
-blurred, darkened copy of itself. A landscape photo can set `"fit": "cover"` to
-go full-bleed instead.
+### How the photo is framed, and what gets cropped
+
+The photo declares `"fit": "cover"` — it fills the window, which means it is
+cropped, because **it is taller than it is wide (736 × 785)**. On a normal
+widescreen window only about half its height is on screen at once.
+
+`"screenAt"` decides which half. It is where the monitor's screen sits
+vertically in the viewport: `0` is the top, `1` is the bottom, and `0.30` is
+what it ships as. The framing is worked out from that on every resize, so the
+monitor is always whole whatever shape the window is — a fixed crop cannot do
+that, because how much of the photo survives depends on the window's proportions.
+
+**Lowering `screenAt` pushes the monitor up the frame and brings more of the
+desk below it into shot.** That is the dial to reach for if you want the
+keyboard visible. At the shipped value the keyboard is below the fold on a
+widescreen window, so its Search hotspot cannot be clicked there — Search still
+has a desktop icon, so nothing is unreachable.
+
+The monitor and the keyboard are about 59% of the photo's height apart, and no
+16:9 crop is that tall, so there is no value of `screenAt` that shows both. The
+fixes are a wider photo — the same picture extended sideways, which is what an
+AI "uncrop" or "outpaint" tool does — or `"fit": "contain"`, which shows the
+whole photo and fills the surround with a blurred copy of itself.
 
 ---
 

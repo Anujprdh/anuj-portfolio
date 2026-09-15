@@ -294,6 +294,7 @@
   --tx: 0%;   /* camera push offset, set once at click */
   --ty: 0%;
   --zoom: 1;
+  --focus: 0%; /* which slice of a cropped photo stays on screen */
 
   /* Centred by transform rather than by grid or flex alignment: an item bigger
      than its container is clamped to the start edge by those, which would
@@ -313,6 +314,7 @@
      scale after the push translate instead would require the translate to be
      pre-multiplied by the zoom. */
   transform: translate(-50%, -50%)
+             translate(0, var(--focus))
              translate3d(var(--px), var(--py), 0)
              scale(var(--zoom))
              translate(var(--tx), var(--ty));
@@ -323,8 +325,9 @@
   transition: none;
 }
 
-body[data-stage="pushing"] .scene__stage,
-body[data-stage="os"] .scene__stage {
+/* The transition is a class rather than a stage, because the camera moves in
+   BOTH directions and the stage it is heading for differs each way. */
+.scene__stage.is-animating {
   transition: transform var(--d-camera) var(--ease-io);
 }
 
@@ -404,13 +407,14 @@ body[data-stage="os"] .scene__stage {
 
 /* Both halves of the unfold animate together with the camera: the clip opens
    out to a plain rectangle while the desktop straightens up. */
-body[data-stage="pushing"] .scene__screen,
-body[data-stage="os"] .scene__screen {
+/* Only needed for a photo whose screen is not square to the camera. This one
+   is, so these never fire — kept because the geometry is manifest-driven and
+   the next photograph may well be at an angle again. */
+.scene__stage.is-animating .scene__screen {
   transition: clip-path var(--d-camera) var(--ease-io);
 }
 
-body[data-stage="pushing"] .screen__skew,
-body[data-stage="os"] .screen__skew {
+.scene__stage.is-animating .screen__skew {
   transition: transform var(--d-camera) var(--ease-io);
 }
 
@@ -525,12 +529,21 @@ body[data-stage="os"] .screen__skew {
 
 /* Everything on the glass and the desk clears out of the way as the camera
    moves, so the last thing seen is the screen itself. */
-body[data-stage="pushing"] .hotspot,
-body[data-stage="pushing"] .scene__vignette {
+/* The desk markers clear out of the way as the camera moves in, and come back
+   when it pulls out. */
+body[data-stage="zooming"] .hotspot,
+body[data-stage="os"] .hotspot {
   opacity: 0;
-  transition: opacity var(--d-base) var(--ease-out);
   pointer-events: none;
 }
+
+.hotspot {
+  transition: opacity var(--d-base) var(--ease-out);
+}
+
+/* Once the camera is in, the desk around the monitor is the way back out. */
+body[data-stage="os"] #scene { cursor: zoom-out; }
+body[data-stage="os"] .scene__screen { cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
   .scene__lamp,

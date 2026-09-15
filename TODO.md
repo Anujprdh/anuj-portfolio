@@ -21,6 +21,13 @@ choices, not yours. Each one is a `target` field in `content/images.json` →
 Resume has no hotspot — it has a desktop icon like everything else, and a
 seventh marker started to make the photo look busy.
 
+**The keyboard's Search hotspot is below the fold on a widescreen window.** The
+photo is taller than it is wide, so filling the window crops it, and the monitor
+and keyboard are further apart than any 16:9 crop is tall. Lower `screenAt` in
+`content/images.json` to bring the keyboard into shot at the cost of the top of
+the frame, or supply a wider version of the photo — an AI "uncrop"/"outpaint"
+pass on the same image would fix it outright.
+
 Say the word if you'd rather move any of these.
 
 ## Content

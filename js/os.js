@@ -18,6 +18,7 @@
   const ICON = {
     home: '⌂', about: '▤', experience: '⌸', projects: '▦',
     skills: '⚙', contact: '✉', resume: '▧', project: '▪',
+    search: '⌕', music: '♫',
   };
 
   let clockTimer = null;
@@ -202,6 +203,113 @@
     ]);
   }
 
+  /* --- Search --------------------------------------------------------------
+     The index is built from the content JSON when the window opens rather than
+     kept in a file of its own, so it can never fall out of step with what the
+     windows actually show. Everything searchable already exists; this only
+     flattens it. */
+  function buildIndex() {
+    const out = [];
+    const add = (title, detail, where, open) => out.push({
+      title, detail, where, open,
+      hay: `${title} ${detail} ${where}`.toLowerCase(),
+    });
+
+    for (const it of AP.content.get('projects').items) {
+      add(it.title, `${it.subtitle} \u2014 ${it.summary}`, 'Projects', () => openProject(it.id));
+      for (const t of it.tech) add(t, `Used in ${it.title}`, 'Projects', () => openProject(it.id));
+    }
+    for (const d of AP.content.get('skills').drawers) {
+      for (const item of d.items) add(item, d.label, 'Skills', () => AP.windows.open('skills'));
+    }
+    for (const r of AP.content.get('experience').roles) {
+      add(r.title, `${r.company} \u00b7 ${r.start} \u2013 ${r.end}`, 'Experience',
+          () => AP.windows.open('experience'));
+    }
+
+    const about = AP.content.get('about');
+    add(about.education.credential, about.education.school, 'About Me', () => AP.windows.open('about'));
+    for (const c of about.certifications) add(c.name, c.detail, 'About Me', () => AP.windows.open('about'));
+    for (const l of about.languages) add(l.name, l.level, 'About Me', () => AP.windows.open('about'));
+
+    const site = AP.content.get('site');
+    add('Email', site.email, 'Contact', () => AP.windows.open('contact'));
+    add('Resume', 'The one-page PDF', 'Resume', () => AP.windows.open('resume'));
+    return out;
+  }
+
+  function buildSearch() {
+    const index = buildIndex();
+    const results = el('div', { class: 'search__results' });
+    const status = el('p', { class: 'search__status', role: 'status' });
+    const input = el('input', {
+      type: 'search', class: 'search__input', autocomplete: 'off',
+      placeholder: 'Search projects, skills, experience\u2026',
+      'aria-label': 'Search the portfolio',
+    });
+
+    function render(q) {
+      const query = q.trim().toLowerCase();
+      if (!query) {
+        results.replaceChildren();
+        status.textContent = `${index.length} things to search. Start typing.`;
+        return;
+      }
+      /* Every word must appear somewhere in the entry, so a second word
+         narrows the result rather than widening it the way OR would. */
+      const words = query.split(/\s+/);
+      const hits = index.filter((e) => words.every((wd) => e.hay.includes(wd))).slice(0, 40);
+
+      status.textContent = hits.length
+        ? `${hits.length} result${hits.length === 1 ? '' : 's'}`
+        : `Nothing matches \u201c${q.trim()}\u201d.`;
+
+      results.replaceChildren(...hits.map((e) =>
+        el('button', { type: 'button', class: 'search__hit', onclick: e.open }, [
+          el('span', { class: 'search__hit-title', text: e.title }),
+          el('span', { class: 'search__hit-detail', text: e.detail }),
+          el('span', { class: 'search__hit-where', text: e.where }),
+        ])
+      ));
+    }
+
+    input.addEventListener('input', () => render(input.value));
+    render('');
+    /* A search window that needs a click before you can type is just a box. */
+    requestAnimationFrame(() => input.focus({ preventScroll: true }));
+
+    return el('div', { class: 'search' }, [
+      el('div', { class: 'search__bar' }, [
+        el('span', { class: 'search__icon', 'aria-hidden': 'true', text: ICON.search }),
+        input,
+      ]),
+      status,
+      results,
+    ]);
+  }
+
+  function buildMusic() {
+    const m = AP.content.get('music');
+    const links = [
+      linkOut('Spotify', m.links.spotify),
+      linkOut('Apple Music', m.links.appleMusic),
+      linkOut('Last.fm', m.links.lastfm),
+    ].filter(Boolean);
+
+    return el('article', { class: 'doc' }, [
+      para(m.intro),
+      section('While I work', para(m.whileWorking)),
+      section('On repeat', chips(m.genres)),
+      section('Artists',
+        el('ul', { class: 'doc__list' }, m.artists.map((a) =>
+          el('li', {}, [el('b', { text: a.name }), ` \u2014 ${a.note}`])
+        ))
+      ),
+      links.length ? el('p', { class: 'doc__actions' }, links) : null,
+      m.note ? el('p', { class: 'doc__note', text: m.note }) : null,
+    ]);
+  }
+
   function buildResume() {
     const site = AP.content.get('site');
     return el('article', { class: 'doc' }, [
@@ -223,6 +331,8 @@
     skills:     { title: 'Skills',     icon: ICON.skills,     w: 600, h: 480, build: buildSkills },
     contact:    { title: 'Contact',    icon: ICON.contact,    w: 560, h: 460, build: buildContact },
     resume:     { title: 'Resume',     icon: ICON.resume,     w: 480, h: 280, build: buildResume },
+    search:     { title: 'Search',     icon: ICON.search,     w: 580, h: 500, build: buildSearch },
+    music:      { title: 'Music',      icon: ICON.music,      w: 560, h: 500, build: buildMusic },
   };
 
   /* Project detail windows are registered on demand — one per project, so each
@@ -240,7 +350,7 @@
     AP.windows.open(key);
   }
 
-  const DESKTOP_ICONS = ['about', 'experience', 'projects', 'skills', 'contact', 'resume'];
+  const DESKTOP_ICONS = ['about', 'experience', 'projects', 'skills', 'music', 'contact', 'resume', 'search'];
 
   /* --- Shell -------------------------------------------------------------- */
 
@@ -340,17 +450,45 @@
   const PREVIEW_W = 1040;
 
   function buildPreview() {
-    const { shell, surface } = buildShell({ interactive: false });
+    /* Built interactive from the start but held inert, so entering is a matter
+       of letting the clicks through rather than throwing this away and
+       rendering a second copy somewhere else. There is only ever one desktop. */
+    const { shell, surface, taskList, clock } = buildShell({ interactive: true });
     surface.append(staticWindow(REGISTRY.home));
 
     const inner = el('div', { class: 'os-preview__inner', style: `width:${PREVIEW_W}px;` }, [shell]);
     const frame = el('div', { class: 'os-preview' }, [inner]);
 
-    /* inert keeps the whole preview out of the tab order and away from the
-       accessibility tree — it is scenery, and the real desktop is one click
-       away with the same content in it. */
+    /* inert keeps the desktop out of the tab order and away from the
+       accessibility tree while it is only scenery on the far side of the room.
+       Entering lifts it. */
     frame.inert = true;
     frame.setAttribute('aria-hidden', 'true');
+
+    /* Wake the desktop where it stands. The placeholder window is swapped for
+       a real managed one, so it can be dragged, minimised and closed. */
+    function activate(target = null) {
+      frame.inert = false;
+      frame.removeAttribute('aria-hidden');
+
+      surface.replaceChildren();
+      AP.windows.init({ surface, taskList, registry: REGISTRY });
+
+      if (clockTimer) clearInterval(clockTimer);
+      clockTimer = setInterval(() => { clock.textContent = clockText(); }, 15000);
+
+      AP.windows.open(target && REGISTRY[target] ? target : 'home');
+    }
+
+    /* Put it back to sleep when the camera pulls out, so what is left on the
+       glass is the same still frame the visitor first saw. */
+    function deactivate() {
+      frame.inert = true;
+      frame.setAttribute('aria-hidden', 'true');
+      if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+      AP.windows.closeAll();
+      surface.replaceChildren(staticWindow(REGISTRY.home));
+    }
 
     /* offsetWidth/Height, not getBoundingClientRect: the frame sits inside a
        skewed parent on the monitor, and a bounding rect would report the
@@ -364,30 +502,8 @@
       inner.style.height = `${Math.round(h / k)}px`;
     };
 
-    return { frame, fit };
+    return { frame, fit, activate, deactivate };
   }
 
-  /* --- Entering ----------------------------------------------------------- */
-
-  function enter(target = null) {
-    const host = $('#os');
-    const { shell, surface, taskList, clock } = buildShell({ interactive: true });
-
-    host.replaceChildren(shell);
-    host.classList.add('is-active');
-
-    AP.windows.init({ surface, taskList, registry: REGISTRY });
-
-    if (clockTimer) clearInterval(clockTimer);
-    clockTimer = setInterval(() => { clock.textContent = clockText(); }, 15000);
-
-    AP.windows.open(target && REGISTRY[target] ? target : 'home');
-
-    /* Focus the desktop so keyboard users land inside the OS rather than back
-       at the top of the document. */
-    const first = surface.querySelector('.win__bar .win__btn');
-    if (first) first.focus({ preventScroll: true });
-  }
-
-  AP.os = { enter, buildPreview, openProject, REGISTRY };
+  AP.os = { buildPreview, openProject, REGISTRY };
 })(window.AP);

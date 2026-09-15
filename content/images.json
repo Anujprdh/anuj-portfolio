@@ -13,7 +13,9 @@
       "label": "DESK PHOTO",
       "credit": "Photograph sourced from Pinterest.",
       "preload": true,
-      "fit": "contain"
+      "fit": "cover",
+      "_fit": "cover fills the viewport and crops; contain shows the whole photo and needs a surround. screenAt is where the monitor screen sits vertically in the viewport when cover crops, 0 = top, 1 = bottom. This photo is taller than it is wide, so on a widescreen window roughly half its height is off screen; lowering screenAt pushes the monitor up the frame and brings more of the desk below it into shot.",
+      "screenAt": 0.3
     },
     "portrait": {
       "src": "assets/img/portrait.jpg",
@@ -150,17 +152,17 @@
         "height": 0.252
       },
       {
-        "id": "prints",
+        "id": "calendar",
         "target": "projects",
         "label": "Projects",
-        "hint": "Work on the wall",
-        "left": 0.312,
-        "top": 0.048,
-        "width": 0.197,
-        "height": 0.22
+        "hint": "Things I have built",
+        "left": 0.0815,
+        "top": 0.1503,
+        "width": 0.1834,
+        "height": 0.1809
       },
       {
-        "id": "calendar",
+        "id": "deskcal",
         "target": "experience",
         "label": "Experience",
         "hint": "Where I have worked",
@@ -171,9 +173,9 @@
       },
       {
         "id": "keyboard",
-        "target": "contact",
-        "label": "Contact",
-        "hint": "Send a message",
+        "target": "search",
+        "label": "Search",
+        "hint": "Find anything here",
         "left": 0.224,
         "top": 0.783,
         "width": 0.363,
@@ -181,9 +183,9 @@
       },
       {
         "id": "headphones",
-        "target": "skills",
-        "label": "Skills",
-        "hint": "What I work with",
+        "target": "music",
+        "label": "Music",
+        "hint": "What I listen to",
         "left": 0.73,
         "top": 0.312,
         "width": 0.146,

@@ -49,6 +49,24 @@
   let clockEl = null;
   let clockTimer = null;
 
+  /* The desktop on the glass, and how to wake it up. There is only one — the
+     camera moves in on it rather than handing over to a second copy. */
+  let activatePreview = () => {};
+  let deactivatePreview = () => {};
+  let zoomed = false;
+  let focusOffset = '0%';
+
+  /* How much of the viewport the monitor's screen fills once the camera has
+     arrived. Short of 1 on purpose: a rim of the photograph stays visible all
+     the way round, so it still reads as a screen on a desk rather than as the
+     page having simply been replaced. */
+  const FILL = 0.88;
+
+  /* Where the monitor's screen sits vertically in the viewport, 0 = top,
+     1 = bottom. Overridable per photo from the manifest. Lower values push the
+     monitor up the frame and bring more of the desk below it into shot. */
+  let screenAt = 0.32;
+
   /* Target is where the pointer says to be, current is where we actually are;
      the gap between them is the whole parallax effect. Both are -1..1. */
   const target = { x: 0, y: 0 };
@@ -74,8 +92,10 @@
     /* What sits on the glass is the real desktop — the same shell os.js builds
        for full screen, rendered inert and scaled down — not a picture of it.
        So the thing you are looking at before you click is the thing you get. */
-    const { frame, fit } = AP.os.buildPreview();
+    const { frame, fit, activate, deactivate } = AP.os.buildPreview();
     fitPreview = fit;
+    activatePreview = activate;
+    deactivatePreview = deactivate;
 
     /* Two nested elements on purpose. The screen is a trapezoid in the
        photograph, so the CLIP has to stay unskewed to land on its real edges,
@@ -197,6 +217,8 @@
     /* Aspect ratio drives the cover sizing in CSS; the lamp position drives
        the warm wash; overscan is what gives the parallax room to move without
        ever showing the photo's edge. All data, no magic numbers in the CSS. */
+    if (typeof photo.screenAt === 'number') screenAt = photo.screenAt;
+
     stage.style.setProperty('--ar', (photo.w / photo.h).toFixed(4));
     stage.style.setProperty('--overscan', (1 + OVERSCAN / 100).toFixed(4));
     stage.style.setProperty('--lamp-x', pct(images.lamp.x));
@@ -229,8 +251,31 @@
 
     /* The miniature desktop is scaled to the screen box, which is a fraction
        of the viewport, so it has to be re-fitted whenever that changes. */
+    frameScene();
     fitPreview();
-    window.addEventListener('resize', fitPreview);
+    window.addEventListener('resize', () => { frameScene(); fitPreview(); });
+  }
+
+  /* Decide how the photo is framed when it is cropped to fill the viewport.
+
+     A fixed focal fraction cannot work here: how much of a photo survives the
+     crop depends on the window's shape, so a value that frames it nicely on a
+     laptop cuts the top off the monitor on a wide one. This anchors the framing
+     to the SCREEN instead — put the screen's centre at screenAt of the viewport
+     height, then clamp so the photo still reaches every edge. Whatever the
+     window, the monitor is whole and as much desk as will fit sits under it. */
+  function frameScene() {
+    if (!stage || zoomed || pushing) return;
+
+    const H = stage.offsetHeight;          /* layout height, before transforms */
+    const vh = window.innerHeight;
+    const centre = geom.top + geom.height / 2;
+
+    const want = vh * screenAt - (vh / 2 + (centre - 0.5) * H);
+    const limit = Math.max(0, (H - vh) / 2);
+
+    focusOffset = `${(clamp(want, -limit, limit) / H * 100).toFixed(3)}%`;
+    stage.style.setProperty('--focus', focusOffset);
   }
 
   /* --- Parallax ----------------------------------------------------------- */
@@ -304,21 +349,28 @@
     }
 
     const box = stage.getBoundingClientRect();
-    const k = Math.max(
+    /* min, not max: the screen is fitted INSIDE the viewport rather than made
+       to cover it, and FILL then holds it back a little further so the monitor
+       and the desk around it stay in shot. */
+    const k = Math.min(
       window.innerWidth / (geom.width * box.width),
       window.innerHeight / (geom.height * box.height)
-    );
+    ) * FILL;
 
     /* The stage carries no transition while the parallax is running, or every
        mouse move would be animated over --d-camera. Switch it on, force the
        browser to commit that, and only then change the transform. */
-    document.body.dataset.stage = 'pushing';
+    document.body.dataset.stage = 'zooming';
+    stage.classList.add('is-animating');
     void stage.offsetWidth;
 
     /* Any leftover parallax drift would land the screen off-centre by up to
        DRIFT% once multiplied by the zoom, so it unwinds as part of the move. */
     stage.style.setProperty('--px', '0%');
     stage.style.setProperty('--py', '0%');
+    /* The framing offset has to unwind too, or the screen lands off centre by
+       exactly that much. */
+    stage.style.setProperty('--focus', '0%');
     /* The glass unfolds as the camera comes in: the clip opens out to a plain
        rectangle and the desktop straightens up, so what fills the viewport at
        the end is a square screen rather than a trapezoid full of tilted text. */
@@ -348,26 +400,59 @@
 
   function finish(then) {
     document.body.dataset.stage = 'os';
-    $('#scene').classList.add('is-gone');
+    zoomed = true;
     then();
+  }
+
+  /* Back out to the desk. The desktop is put to sleep rather than destroyed,
+     so coming back in is instant. */
+  function cameraPullOut() {
+    if (!zoomed) return;
+    zoomed = false;
+    pushing = false;
+    deactivatePreview();
+
+    document.body.dataset.stage = 'scene';
+    stage.classList.add('is-animating');
+    stage.style.setProperty('--zoom', '1');
+    stage.style.setProperty('--tx', '0%');
+    stage.style.setProperty('--ty', '0%');
+    stage.style.setProperty('--focus', focusOffset);
+
+    setTimeout(() => stage.classList.remove('is-animating'), 1400);
+    startParallax();
   }
 
   /* --- Wiring ------------------------------------------------------------- */
 
   function onActivate(e) {
+    /* Once the camera is in, anywhere OUTSIDE the screen is the way back out —
+       the desktop itself swallows its own clicks, so this cannot fire from
+       inside a window. */
+    if (zoomed) {
+      if (!e.target.closest('.scene__screen')) cameraPullOut();
+      return;
+    }
+
     const btn = e.target.closest('[data-target]');
     if (!btn || btn.disabled) return;
 
     const targetName = btn.dataset.target;
     if (!targetName) return;
 
-    cameraPush(() => AP.os.enter(targetName === 'os' ? null : targetName));
+    cameraPush(() => activatePreview(targetName === 'os' ? null : targetName));
   }
 
   function enter() {
     build();
 
     $('#scene').addEventListener('click', onActivate);
+
+    /* Escape backs out of the desktop, the same as clicking the desk. */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && zoomed) cameraPullOut();
+    });
+
     startParallax();
 
     $('#scene').classList.add('is-active');
@@ -376,11 +461,26 @@
   /* Used by ?nointro=os to land straight on the desktop, skipping the camera
      move. Deep links into a specific window (TODO.md) will come through here. */
   function skipToOS(target = null) {
+    /* Same arrival as the camera push, without the move. */
     pushing = true;
     stopParallax();
+
+    const box = stage.getBoundingClientRect();
+    const k = Math.min(
+      window.innerWidth / (geom.width * box.width),
+      window.innerHeight / (geom.height * box.height)
+    ) * FILL;
+
+    stage.style.setProperty('--px', '0%');
+    stage.style.setProperty('--py', '0%');
+    stage.style.setProperty('--focus', '0%');
+    stage.style.setProperty('--zoom', k.toFixed(4));
+    stage.style.setProperty('--tx', pct(-(geom.left + geom.width / 2 - 0.5)));
+    stage.style.setProperty('--ty', pct(-(geom.top + geom.height / 2 - 0.5)));
+
     document.body.dataset.stage = 'os';
-    $('#scene').classList.add('is-gone');
-    AP.os.enter(target);
+    zoomed = true;
+    activatePreview(target);
   }
 
   AP.scene = { enter, skipToOS };

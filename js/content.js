@@ -22,6 +22,7 @@
     projects: 'content/projects.json',
     skills: 'content/skills.json',
     contact: 'content/contact.json',
+    music: 'content/music.json',
     images: 'content/images.json',
   };
 

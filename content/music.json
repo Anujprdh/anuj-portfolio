@@ -1,0 +1,21 @@
+{
+  "heading": "Music",
+  "intro": "PLACEHOLDER — rewrite this in your own words. Two or three sentences on what you listen to while you work, and whether it changes depending on what you're doing.",
+  "whileWorking": "PLACEHOLDER — what goes on when you're debugging at 2am versus when you're writing documentation.",
+  "genres": [
+    "PLACEHOLDER genre",
+    "PLACEHOLDER genre",
+    "PLACEHOLDER genre"
+  ],
+  "artists": [
+    { "name": "PLACEHOLDER artist", "note": "One line on why." },
+    { "name": "PLACEHOLDER artist", "note": "One line on why." },
+    { "name": "PLACEHOLDER artist", "note": "One line on why." }
+  ],
+  "links": {
+    "spotify": null,
+    "appleMusic": null,
+    "lastfm": null
+  },
+  "note": "Every string in this file is a placeholder. Fill them in and the window updates — no code change."
+}

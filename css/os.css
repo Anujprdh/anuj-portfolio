@@ -54,23 +54,30 @@
     linear-gradient(160deg, var(--desk) 0%, var(--desk-deep) 100%);
 }
 
+/* Wraps into a second column rather than running off the bottom. A desktop
+   fills downward first and then sideways, which is what every one of these
+   did. */
 .os-icons {
   position: absolute;
-  inset: 12px auto 12px 12px;
+  inset: 10px auto 10px 10px;
   z-index: 1;
-  width: 92px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 2px 4px;
+  max-height: calc(100% - 20px);
   list-style: none;
 }
+
+.os-icons > li { width: 86px; }
 
 .os-icon {
   width: 100%;
   display: grid;
   justify-items: center;
-  gap: 5px;
-  padding: 8px 4px;
+  gap: 4px;
+  padding: 6px 4px;
   background: none;
   border: 1px dotted transparent;
   color: #eaf3f2;
@@ -84,9 +91,9 @@
 .os-icon__glyph {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  font-size: 20px;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
   color: #23302f;
   background: var(--ui);
   border: 2px solid;
@@ -336,18 +343,6 @@
   transform-origin: top left;
 }
 
-/* =========================================================================
-   FULL-SCREEN HOST
-   ========================================================================= */
-
-#os {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-os);
-  display: none;
-}
-
-#os.is-active { display: block; }
 
 /* =========================================================================
    WINDOW CONTENTS
@@ -701,4 +696,89 @@
 .home__wave {
   width: 22px;
   height: auto;
+}
+
+/* --- Search ---------------------------------------------------------------- */
+
+.search {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.search__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #fffdf7;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+}
+
+.search__icon { font-size: 15px; color: var(--ink-dim); }
+
+.search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: 14px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+
+.search__input:focus { outline: none; }
+
+.search__status {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.search__results {
+  overflow: auto;
+  min-height: 0;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.search__hit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  text-align: left;
+  padding: 7px 9px;
+  background: #ece7da;
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.search__hit:hover { background: #f6f1e4; border-color: var(--sel); }
+
+.search__hit-title { font-size: 13px; font-weight: 700; }
+
+.search__hit-detail {
+  grid-column: 1;
+  font-family: var(--f-body);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+.search__hit-where {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sel);
+  white-space: nowrap;
 }

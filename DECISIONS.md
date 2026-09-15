@@ -320,3 +320,49 @@ rather than polled on an interval, because minutes are all it shows.
 It is not Anuj's photograph and it is the first thing anyone sees. The credit
 string lives in the manifest next to the image, so it cannot drift away from
 the file it describes.
+
+---
+
+## The desktop moved onto the monitor
+
+**Clicking the monitor no longer replaces the page — it moves the camera in and
+leaves the monitor in shot.** The screen is fitted *inside* the viewport rather
+than made to cover it, and held back a further 12%, so a rim of the photograph
+stays visible all the way round. It reads as a screen on a desk that you have
+walked up to, rather than as the page having been swapped out.
+
+**There is now exactly one desktop, and it never moves.** It used to be built
+twice — an inert miniature on the glass, and a second live copy in a
+full-viewport `#os`. Entering now just wakes the one on the glass: `inert` comes
+off, the placeholder window is swapped for a managed one, and the clock starts.
+`#os` and its stylesheet block are gone. Two copies of the same thing that have
+to agree is a bug waiting to happen; the miniature is now the real desktop, seen
+from across the room.
+
+**Anywhere outside the screen is the way back out**, plus Escape. The desktop
+swallows its own clicks, so backing out cannot fire from inside a window. The
+desktop is put to sleep rather than destroyed, so going back in is instant.
+
+**The framing is anchored to the screen, not to a fixed point in the photo.**
+A fixed focal fraction cannot work when the photo is cropped to fill the window:
+how much of it survives depends on the window's proportions, so a value that
+frames it well on a laptop cuts the top off the monitor on an ultrawide. The
+offset is computed from where the screen needs to land — `screenAt` of the
+viewport height — and clamped so the photo still reaches every edge.
+
+**The photo is cropped, and that loses the keyboard. Stated plainly rather than
+worked around.** The monitor and the keyboard are about 59% of the photo's
+height apart and no widescreen crop is that tall, so "fills the window" and "the
+keyboard is clickable" cannot both be true of this image. Filling the window was
+the explicit ask, so that is what it does, and every section has a desktop icon
+regardless. The honest fix is a wider photograph, and `fit` and `screenAt` are
+in the manifest so it is one value either way.
+
+**Search builds its index from the content JSON at open time.**
+Not from an index file of its own, which could fall out of step with what the
+windows actually show. Every word of a query has to appear in an entry, so a
+second word narrows rather than widening the way OR would.
+
+**`music.json` ships as all placeholders, and says so in the window.**
+Inventing someone's taste in music and leaving it to be discovered later is
+worse than an obviously empty box.

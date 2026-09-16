@@ -211,8 +211,11 @@
        someone directly to the work, and the only way to reach the scene during
        development without sitting through the boot every reload.
        ?nointro=os goes one further and opens the desktop. */
+    /* A deep link such as #/projects/impactiq is a request for that window, so
+       the boot sequence and the camera move are both beside the point. */
     const params = new URLSearchParams(window.location.search);
-    if (params.has('nointro')) {
+    const deepLink = window.location.hash.startsWith('#/');
+    if (params.has('nointro') || deepLink) {
       try {
         await AP.content.loadAll();
       } catch (error) {
@@ -223,7 +226,7 @@
       $('#boot').remove();
       document.body.dataset.stage = 'scene';
       AP.scene.enter();
-      if (params.get('nointro') === 'os') AP.scene.skipToOS(params.get('open'));
+      if (deepLink || params.get('nointro') === 'os') AP.scene.skipToOS(params.get('open'));
       return;
     }
 

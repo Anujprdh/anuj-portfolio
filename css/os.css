@@ -782,3 +782,252 @@
   color: var(--sel);
   white-space: nowrap;
 }
+
+/* --- Filters (Projects) ---------------------------------------------------- */
+
+.doc--wide { max-width: none; }
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+.filter__chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.filter__chip {
+  padding: 4px 10px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.filter__chip:hover { background: #ddd6c6; }
+
+/* The selected filter is pressed in, the same way the active taskbar button is.
+   One idiom for "this is the current thing" across the whole desktop. */
+.filter__chip.is-on {
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  background: var(--sel);
+  color: #fff;
+}
+
+.filter__input {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  padding: 5px 8px;
+  background: #fffdf7;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  color: var(--ink);
+}
+
+.filter__input:focus { outline: 2px solid var(--sel); outline-offset: 1px; }
+
+.filter__status {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+
+/* --- Project cards --------------------------------------------------------- */
+
+.card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card__tag {
+  padding: 1px 6px;
+  background: var(--sel);
+  color: #fff;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Featured work carries a spine down its left edge rather than a different
+   background — the cards stay a set, with one of them marked. */
+.card--featured { border-left: 4px solid var(--sel); }
+
+.doc__lede-line {
+  font-size: 13px;
+  color: var(--ink-dim);
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+}
+
+/* --- Skill drawers --------------------------------------------------------- */
+
+.drawers { display: grid; gap: 6px; margin-top: 14px; }
+
+.drawer {
+  background: #ece7da;
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+}
+
+.drawer__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  list-style: none;
+}
+
+.drawer__label::-webkit-details-marker { display: none; }
+
+/* The handle: a drawer pull that turns as it opens. */
+.drawer__label::before {
+  content: "\25b8";
+  color: var(--sel);
+  font-size: 12px;
+  transition: transform var(--d-fast, 140ms) ease;
+}
+
+.drawer[open] > .drawer__label::before { transform: rotate(90deg); }
+
+.drawer__name { flex: 1 1 auto; }
+
+.drawer__count {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  background: var(--ui);
+  border: 1px solid var(--ui-lo);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+
+.drawer__label:hover { background: #f4efe2; }
+.drawer__body { padding: 2px 10px 11px; }
+
+/* --- Contact --------------------------------------------------------------- */
+
+.contact__address {
+  font-family: var(--f-mono);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  padding: 8px 10px;
+  margin-top: 12px;
+  background: #fffdf7;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  user-select: all;   /* one click selects the whole address */
+}
+
+/* --- Resume ---------------------------------------------------------------- */
+
+.resume {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.resume__viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #fffdf7;
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+}
+
+/* --- Start menu ------------------------------------------------------------ */
+
+.os-menu {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 4;
+  display: flex;
+  min-width: 210px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35), 0 16px 34px -14px rgba(0, 0, 0, 0.8);
+}
+
+.os-menu[hidden] { display: none; }
+
+/* The vertical bar of text down the side, which every one of these had. */
+.os-menu__rail {
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #a05f22, #6d3f16);
+  color: #fffaf0;
+}
+
+.os-menu__rail span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.os-menu__list {
+  flex: 1 1 auto;
+  list-style: none;
+  padding: 3px;
+}
+
+.os-menu__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px 6px 8px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.os-menu__item:hover,
+.os-menu__item:focus-visible {
+  background: var(--sel);
+  color: #fff;
+  outline: none;
+}
+
+.os-menu__glyph { width: 1em; text-align: center; }
+
+.os-menu__sep {
+  height: 0;
+  margin: 4px 6px;
+  border-top: 1px solid var(--ui-lo);
+  border-bottom: 1px solid var(--ui-hi);
+}

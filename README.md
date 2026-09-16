@@ -95,12 +95,21 @@ Then add `myproject-thumb` and each gallery key to `content/images.json`.
 there first if you need it). Set `"github": null` for a hardware project with
 no repo. **That's it — no code change.**
 
-### Skipping the intro
+### Linking straight to something
 
-`?nointro` goes straight to the desk scene, `?nointro=os` straight to the
-desktop, and `?nointro=os&open=projects` opens a window on arrival. Useful for
-linking someone directly to the work, and for not sitting through the boot
-sequence on every reload while building.
+The address bar carries the window. **`#/projects/impactiq` opens that project
+directly** — no boot sequence, no camera move — which is what you want when a
+job application links one piece of work. The hash is rewritten as you open
+windows, so whatever is on screen can be copied out of the address bar and sent.
+
+| Link | Lands on |
+|---|---|
+| `#/about`, `#/skills`, `#/contact`, … | that window |
+| `#/projects/<id>` | that project, `id` being the one in `projects.json` |
+
+`?nointro` goes to the desk scene without the boot sequence, and `?nointro=os`
+to the desktop. Both are mostly for not sitting through the intro on every
+reload while building.
 
 ### Adding an image
 
@@ -288,6 +297,6 @@ share one global, `window.AP`. Load order is set in `index.html` and matters:
 - [x] **Phase 1** — preloader and boot sequence
 - [x] **Phase 2** — workbench scene, parallax, hotspots, camera push
 - [x] **Phase 3** — OS shell, windows, taskbar, CRT
-- [ ] **Phase 4** — content windows
+- [x] **Phase 4** — content windows
 - [ ] **Phase 5** — mobile path, accessibility, performance
 - [ ] **Phase 6** — handoff

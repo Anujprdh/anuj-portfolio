@@ -484,5 +484,5 @@
     activatePreview(target);
   }
 
-  AP.scene = { enter, skipToOS };
+  AP.scene = { enter, skipToOS, pullOut: cameraPullOut };
 })(window.AP);

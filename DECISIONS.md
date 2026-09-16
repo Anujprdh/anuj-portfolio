@@ -420,3 +420,51 @@ sampling a few scan lines by eye. All four edges are now found by scanning
 outward until the warm bezel turns into the cool screen and taking the median
 across the entire edge, which puts every edge within a pixel. At this scale two
 pixels is a bright line against a dark desktop, so it is worth the rigour.
+
+---
+
+## Phase 4 — The content windows
+
+**The Projects window now does what its own copy promised.**
+The intro has said "filter by category or by technology" since Phase 0 and
+nothing filtered anything. Category is a row of buttons because there are three;
+technology is a text field because there are dozens, and it matches on the tech
+list and the title rather than on the prose — searching "esp32" should find the
+board, not a paragraph that happens to mention it. Featured work sorts first, so
+the capstone is never buried by whatever order the JSON is in.
+
+**Every field in the content files is now rendered.**
+`featured`, `categories`, `subheading` and each project's `skills` were all
+being carried and never shown. Content that exists but never appears is worse
+than content that is missing: it looks finished in the file and is invisible on
+the site. Only `heading` is still unused, deliberately — the window's own title
+bar already says what the window is.
+
+**Skill drawers are `<details>`, not a bespoke accordion.**
+The copy calls them drawers, so they open and close like drawers. `<details>`
+brings the expand/collapse semantics with it — keyboard, screen reader,
+find-in-page — and none of that had to be reimplemented. The first is open so
+the window is never just a stack of closed labels.
+
+**The resume is an `<object>`, not a link and not an `<iframe>`.**
+`<object>` renders the PDF inline where the browser can and falls back to
+whatever is nested inside it where it cannot — including right now, when the
+file does not exist yet. No feature detection, and no broken grey frame in the
+case that is currently the common one.
+
+**Contact leads with the address and a copy button.**
+Copying an email is the thing people actually came to do. The clipboard API
+throws on an insecure origin, so the fallback selects the address instead of
+failing silently.
+
+**START opens a Start menu.**
+It opened the Welcome window before, which is not what a Start button does
+anywhere. It also carries the only signposted way back out to the desk —
+clicking the photograph works and so does Escape, but neither announces itself.
+
+**Deep links are the point of the window manager.**
+`#/projects/impactiq` skips the boot sequence and the camera move entirely and
+opens that project, because someone following a link from a job application
+wants the work, not the intro. The hash is rewritten with `replaceState` as
+windows open, so the address bar always describes what is on screen without
+filling the back button with history.

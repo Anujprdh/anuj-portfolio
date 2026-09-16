@@ -20,6 +20,7 @@
   let taskList = null;    /* .os-tasks   — the taskbar's button strip */
   let registry = {};
   let onChange = () => {};
+  let onOpen = () => {};
 
   /* id -> { node, body, task, prev } where prev holds the pre-maximise rect. */
   const live = new Map();
@@ -267,6 +268,7 @@
     opened += 1;
 
     focus(id);
+    onOpen(id);
     return node;
   }
 
@@ -279,6 +281,7 @@
     taskList = opts.taskList || null;
     registry = opts.registry || {};
     onChange = opts.onChange || (() => {});
+    onOpen = opts.onOpen || (() => {});
     live.clear();
     topZ = 10;
     opened = 0;

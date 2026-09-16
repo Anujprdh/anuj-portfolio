@@ -123,37 +123,102 @@
     ));
   }
 
+  function projectCard(item) {
+    return el('li', {}, [
+      el('button', {
+        type: 'button',
+        class: `card${item.featured ? ' card--featured' : ''}`,
+        onclick: () => openProject(item.id),
+      }, [
+        el('span', { class: 'card__thumb' }, [AP.content.image(item.thumb, { alt: '' })]),
+        el('span', { class: 'card__text' }, [
+          el('span', { class: 'card__head' }, [
+            el('span', { class: 'card__title', text: item.title }),
+            item.tag ? el('span', { class: 'card__tag', text: item.tag }) : null,
+          ]),
+          el('span', { class: 'card__sub', text: item.subtitle }),
+          el('span', { class: 'card__summary', text: item.summary }),
+          el('span', { class: 'card__tags', text: `${item.category} \u00b7 ${item.dates}` }),
+        ]),
+      ]),
+    ]);
+  }
+
   function buildProjects() {
     const p = AP.content.get('projects');
 
-    return el('article', { class: 'doc' }, [
+    /* The intro has always promised filtering by category or by technology, so
+       here it is. Category is a row of buttons because there are three of them;
+       technology is a text field because there are dozens, and it matches on
+       the tech list and the title rather than on the prose. */
+    const list = el('ul', { class: 'cards' });
+    const status = el('p', { class: 'filter__status', role: 'status' });
+
+    let category = 'All';
+    let query = '';
+
+    function apply() {
+      const q = query.trim().toLowerCase();
+      const hits = p.items.filter((item) => {
+        if (category !== 'All' && item.category !== category) return false;
+        if (!q) return true;
+        const hay = `${item.title} ${item.subtitle} ${item.category} ${item.tech.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      /* Featured work first, so the capstone is not buried by whatever order
+         the JSON happens to be in. */
+      hits.sort((a, b) => (b.featured === true) - (a.featured === true));
+
+      list.replaceChildren(...hits.map(projectCard));
+      status.textContent = hits.length
+        ? `Showing ${hits.length} of ${p.items.length}`
+        : 'Nothing matches that filter.';
+    }
+
+    const chipsRow = el('div', { class: 'filter__chips' },
+      ['All', ...p.categories].map((name) =>
+        el('button', {
+          type: 'button',
+          class: `filter__chip${name === 'All' ? ' is-on' : ''}`,
+          onclick: (e) => {
+            category = name;
+            for (const b of chipsRow.children) b.classList.toggle('is-on', b === e.currentTarget);
+            apply();
+          },
+        }, [name])
+      )
+    );
+
+    const techInput = el('input', {
+      type: 'search', class: 'filter__input', autocomplete: 'off',
+      placeholder: 'Filter by technology\u2026',
+      'aria-label': 'Filter projects by technology',
+    });
+    techInput.addEventListener('input', () => { query = techInput.value; apply(); });
+
+    apply();
+
+    return el('article', { class: 'doc doc--wide' }, [
+      el('p', { class: 'doc__kicker', text: p.subheading }),
       para(p.intro),
-      el('ul', { class: 'cards' }, p.items.map((item) =>
-        el('li', {}, [
-          el('button', {
-            type: 'button', class: 'card',
-            onclick: () => openProject(item.id),
-          }, [
-            el('span', { class: 'card__thumb' }, [AP.content.image(item.thumb, { alt: '' })]),
-            el('span', { class: 'card__text' }, [
-              el('span', { class: 'card__title', text: item.title }),
-              el('span', { class: 'card__sub', text: item.subtitle }),
-              el('span', { class: 'card__summary', text: item.summary }),
-              el('span', { class: 'card__tags', text: `${item.category} · ${item.dates}` }),
-            ]),
-          ]),
-        ])
-      )),
+      el('div', { class: 'filter' }, [chipsRow, techInput]),
+      status,
+      list,
     ]);
   }
 
   function buildProject(item) {
     return el('article', { class: 'doc' }, [
       el('p', { class: 'doc__kicker', text: `${item.category} · ${item.dates}${item.tag ? ' · ' + item.tag : ''}` }),
+      el('p', { class: 'doc__lede-line', text: item.subtitle }),
       para(item.what),
       section('The problem', para(item.problem)),
       section('Built with', chips(item.tech)),
       section('What I did', bullets(item.achievements)),
+      item.skills && item.skills.length
+        ? section('What it taught me', chips(item.skills))
+        : null,
       item.gallery && item.gallery.length
         ? section('Photos', el('div', { class: 'gallery' },
             item.gallery.map((k) => AP.content.image(k, { class: 'gallery__img' }))))
@@ -167,10 +232,23 @@
   }
 
   function buildSkills() {
-    const s = AP.content.get('skills');
+    const data = AP.content.get('skills');
+
+    /* The copy calls these drawers, so they open and close like drawers. The
+       first one starts open so the window is never just a stack of closed
+       labels. <details> carries the expand/collapse semantics on its own —
+       keyboard, screen reader and all — so none of it is reimplemented here. */
     return el('article', { class: 'doc' }, [
-      para(s.intro),
-      ...s.drawers.map((d) => section(d.label, chips(d.items))),
+      para(data.intro),
+      el('div', { class: 'drawers' }, data.drawers.map((d, i) =>
+        el('details', { class: 'drawer', open: i === 0 }, [
+          el('summary', { class: 'drawer__label' }, [
+            el('span', { class: 'drawer__name', text: d.label }),
+            el('span', { class: 'drawer__count', text: String(d.items.length) }),
+          ]),
+          el('div', { class: 'drawer__body' }, [chips(d.items)]),
+        ])
+      )),
     ]);
   }
 
@@ -179,10 +257,31 @@
     const site = AP.content.get('site');
     const enabled = c.form.enabled && !String(c.form.endpoint).startsWith('PLACEHOLDER_');
 
+    /* Copying an address is the thing people actually want from a contact page,
+       and it is two clicks otherwise. Falls back to selecting the text if the
+       clipboard is unavailable, which it is on an insecure origin. */
+    const copy = el('button', { type: 'button', class: 'btn-link', text: 'Copy address' });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(site.email);
+        copy.textContent = 'Copied';
+      } catch (_) {
+        copy.textContent = 'Press \u2318C to copy';
+        const r = document.createRange();
+        r.selectNodeContents(copy.closest('.doc').querySelector('.contact__address'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      setTimeout(() => { copy.textContent = 'Copy address'; }, 2200);
+    });
+
     return el('article', { class: 'doc' }, [
       para(c.intro),
+      el('p', { class: 'contact__address', text: site.email }),
       el('p', { class: 'doc__actions' }, [
-        el('a', { class: 'btn-link', href: `mailto:${site.email}`, text: site.email }),
+        el('a', { class: 'btn-link', href: `mailto:${site.email}`, text: 'Email me' }),
+        copy,
         linkOut('GitHub', site.github),
         linkOut('LinkedIn', site.linkedin),
       ]),
@@ -312,12 +411,24 @@
 
   function buildResume() {
     const site = AP.content.get('site');
-    return el('article', { class: 'doc' }, [
-      para('The one-page version, as a PDF.'),
+
+    /* <object> shows the PDF inline where the browser can render one, and falls
+       back to whatever is inside it where it cannot — including when the file
+       has not been supplied yet, which is the case today. No feature detection
+       and no broken frame either way. */
+    const viewer = el('object', {
+      class: 'resume__viewer', data: site.resume, type: 'application/pdf',
+      'aria-label': 'Resume',
+    }, [
+      el('p', { class: 'doc__note', text: 'The resume PDF has not been added to the project yet. Drop it in at ' + site.resume + ' and it appears here.' }),
+    ]);
+
+    return el('div', { class: 'resume' }, [
       el('p', { class: 'doc__actions' }, [
-        el('a', { class: 'btn-link', href: site.resume, target: '_blank', rel: 'noopener', text: 'Open resume (PDF)' }),
+        el('a', { class: 'btn-link', href: site.resume, target: '_blank', rel: 'noopener', text: 'Open in a new tab' }),
+        el('a', { class: 'btn-link', href: site.resume, download: '', text: 'Download' }),
       ]),
-      el('p', { class: 'doc__note', text: 'If this does not open, the PDF has not been added to the project yet.' }),
+      viewer,
     ]);
   }
 
@@ -327,10 +438,10 @@
     home:       { title: 'Welcome',    icon: ICON.home,       w: 760, h: 410, center: true, build: buildHome },
     about:      { title: 'About Me',   icon: ICON.about,      w: 680, h: 520, build: buildAbout },
     experience: { title: 'Experience', icon: ICON.experience, w: 640, h: 480, build: buildExperience },
-    projects:   { title: 'Projects',   icon: ICON.projects,   w: 720, h: 540, build: buildProjects },
+    projects:   { title: 'Projects',   icon: ICON.projects,   w: 780, h: 580, build: buildProjects },
     skills:     { title: 'Skills',     icon: ICON.skills,     w: 600, h: 480, build: buildSkills },
     contact:    { title: 'Contact',    icon: ICON.contact,    w: 560, h: 460, build: buildContact },
-    resume:     { title: 'Resume',     icon: ICON.resume,     w: 480, h: 280, build: buildResume },
+    resume:     { title: 'Resume',     icon: ICON.resume,     w: 620, h: 560, build: buildResume },
     search:     { title: 'Search',     icon: ICON.search,     w: 580, h: 500, build: buildSearch },
     music:      { title: 'Music',      icon: ICON.music,      w: 560, h: 500, build: buildMusic },
   };
@@ -348,6 +459,23 @@
       };
     }
     AP.windows.open(key);
+  }
+
+  /* Deep links. '#/projects/impactiq' opens that project straight away, which
+     is the point of the whole thing — a single project can be linked in an
+     application without saying "then click through to it". The hash is
+     rewritten as windows open, so whatever is on screen can be copied straight
+     out of the address bar. */
+  function openPath(path) {
+    const parts = String(path || '').replace(/^#?\/?/, '').split('/').filter(Boolean);
+    if (!parts.length) return false;
+    if (parts[0] === 'projects' && parts[1]) { openProject(parts[1]); return true; }
+    if (REGISTRY[parts[0]]) { AP.windows.open(parts[0]); return true; }
+    return false;
+  }
+
+  function pathOf(id) {
+    return id.startsWith('project:') ? `#/projects/${id.slice(8)}` : `#/${id}`;
   }
 
   const DESKTOP_ICONS = ['about', 'experience', 'projects', 'skills', 'music', 'contact', 'resume', 'search'];
@@ -381,15 +509,62 @@
 
     const crt = el('div', { class: 'os-crt', 'aria-hidden': 'true' });
 
-    const taskbar = el('div', { class: 'os-taskbar' }, [
-      el('button', {
-        type: 'button', class: 'os-start',
-        onclick: interactive ? () => AP.windows.open('home') : null,
-        tabindex: interactive ? null : '-1',
-      }, [
-        el('span', { class: 'os-start__glyph', 'aria-hidden': 'true', text: '◩' }),
-        'START',
+    /* The Start menu. Until now START opened the Welcome window, which is not
+       what a Start button does anywhere. It also carries the only signposted
+       way back out to the desk — clicking the photograph works and so does
+       Escape, but neither announces itself. */
+    const MENU = ['home', 'about', 'experience', 'projects', 'skills', 'music', 'contact', 'resume', 'search'];
+
+    function closeMenu() {
+      menu.hidden = true;
+      startBtn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMenu() {
+      const opening = menu.hidden;
+      menu.hidden = !opening;
+      startBtn.setAttribute('aria-expanded', String(opening));
+      if (opening) menu.querySelector('.os-menu__item').focus({ preventScroll: true });
+    }
+
+    const menu = el('div', { class: 'os-menu', hidden: true }, [
+      el('div', { class: 'os-menu__rail', 'aria-hidden': 'true' }, [
+        el('span', { text: site.shortTitle }),
       ]),
+      el('ul', { class: 'os-menu__list' }, [
+        ...MENU.map((id) => el('li', {}, [
+          el('button', {
+            type: 'button', class: 'os-menu__item',
+            onclick: () => { closeMenu(); AP.windows.open(id); },
+          }, [
+            el('span', { class: 'os-menu__glyph', 'aria-hidden': 'true', text: REGISTRY[id].icon }),
+            REGISTRY[id].title,
+          ]),
+        ])),
+        el('li', { class: 'os-menu__sep', role: 'separator' }),
+        el('li', {}, [
+          el('button', {
+            type: 'button', class: 'os-menu__item',
+            onclick: () => { closeMenu(); if (AP.scene && AP.scene.pullOut) AP.scene.pullOut(); },
+          }, [
+            el('span', { class: 'os-menu__glyph', 'aria-hidden': 'true', text: '\u2190' }),
+            'Back to the desk',
+          ]),
+        ]),
+      ]),
+    ]);
+
+    const startBtn = el('button', {
+      type: 'button', class: 'os-start',
+      'aria-haspopup': 'true', 'aria-expanded': 'false',
+      onclick: interactive ? (e) => { e.stopPropagation(); toggleMenu(); } : null,
+      tabindex: interactive ? null : '-1',
+    }, [
+      el('span', { class: 'os-start__glyph', 'aria-hidden': 'true', text: '◩' }),
+      'START',
+    ]);
+
+    const taskbar = el('div', { class: 'os-taskbar' }, [
+      startBtn,
       taskList,
       el('div', { class: 'os-tray' }, [
         el('button', {
@@ -408,9 +583,19 @@
     ]);
 
     const shell = el('div', { class: 'os-shell' }, [
-      el('div', { class: 'os-desktop' }, [icons, surface, crt]),
+      el('div', { class: 'os-desktop' }, [icons, surface, crt, menu]),
       taskbar,
     ]);
+
+    /* Anywhere else on the desktop dismisses the menu, as it should. */
+    if (interactive) {
+      shell.addEventListener('click', (e) => {
+        if (!menu.hidden && !e.target.closest('.os-menu') && !e.target.closest('.os-start')) closeMenu();
+      });
+      shell.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); closeMenu(); startBtn.focus(); }
+      });
+    }
 
     if (interactive && AP.util.local.get('ap.crt', true) === false) {
       shell.classList.add('crt-off');
@@ -472,12 +657,21 @@
       frame.removeAttribute('aria-hidden');
 
       surface.replaceChildren();
-      AP.windows.init({ surface, taskList, registry: REGISTRY });
+      AP.windows.init({
+        surface, taskList, registry: REGISTRY,
+        onOpen: (id) => {
+          const next = pathOf(id);
+          if (window.location.hash !== next) window.history.replaceState(null, '', next);
+        },
+      });
 
       if (clockTimer) clearInterval(clockTimer);
       clockTimer = setInterval(() => { clock.textContent = clockText(); }, 15000);
 
-      AP.windows.open(target && REGISTRY[target] ? target : 'home');
+      /* A deep link in the address bar wins over whatever the hotspot asked for. */
+      if (!openPath(window.location.hash)) {
+        AP.windows.open(target && REGISTRY[target] ? target : 'home');
+      }
     }
 
     /* Put it back to sleep when the camera pulls out, so what is left on the
@@ -505,5 +699,5 @@
     return { frame, fit, activate, deactivate };
   }
 
-  AP.os = { buildPreview, openProject, REGISTRY };
+  AP.os = { buildPreview, openProject, openPath, REGISTRY };
 })(window.AP);

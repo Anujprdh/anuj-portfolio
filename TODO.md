@@ -31,18 +31,17 @@ about 2x either way.
 Say the word if you'd rather move any of these.
 
 ## Content
+- **`content/music.json` is entirely placeholders.** Every string in it says so
+  on the page. It is the one window that will read as unfinished to a visitor.
 - Swap the first-draft bio in `about.json` for your own wording.
 - Real ImpactIQ numbers — sample rate, sensor range, how many runs. Specifics
   are what separate a capstone description from a capstone.
 - A short "what I'd do differently" line per project. Reads as senior.
 
 ## Features
-- Deep links: `#/projects/impactiq` opening that window directly, so a project
-  can be linked in an application. The window manager is in place now, and
-  `?nointro=os&open=<id>` already does most of it — this is the tidy URL form.
 - Window resizing by the bottom-right corner. Dragging, focus, minimise and
   maximise are done; resize is the one classic behaviour still missing.
-- A Start menu behind the START button. It opens the Welcome window today.
+- Remember which windows were open between visits, in `localStorage`.
 - If the waving GIF works, a second idle GIF that fires after 30s of no input.
 - A wallpaper pattern or logo on the desktop, the way every machine of that era
   had one. Plain teal is honest but a little bare.

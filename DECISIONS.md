@@ -366,3 +366,37 @@ second word narrows rather than widening the way OR would.
 **`music.json` ships as all placeholders, and says so in the window.**
 Inventing someone's taste in music and leaving it to be discovered later is
 worse than an obviously empty box.
+
+---
+
+## Framing the portrait photo, and a scaling bug it exposed
+
+**Windows were being placed with scaled pixels and sized with unscaled ones.**
+The desktop lives inside a CSS transform — shrunk onto the monitor in the desk
+shot, grown again when the camera moves in — so `getBoundingClientRect` reports
+scaled pixels while every `width`, `left` and `top` written to a window is in
+unscaled ones. Mixing them pushed the first window off the right-hand edge as
+soon as the zoom was not 1:1, and made dragging jump under the pointer.
+`offsetWidth`/`offsetHeight` are layout values and ignore the transform, so
+placement uses those, and a `scaleOf()` helper converts only where a pointer
+position genuinely has to cross between the two spaces.
+
+**The photo is contained, not cropped, because the keyboard is a hotspot.**
+Filling the window was asked for and tried. It cannot work here: the monitor and
+the keyboard are about 59% of the photo's height apart and no widescreen crop is
+that tall, so filling the frame always costs one of them. Since the keyboard
+opens Search, showing the whole photo won.
+
+**What is left either side is a stretched copy of the photo, not a cropped one.**
+Stretching horizontally keeps every row of the backdrop at the same height as
+the same row of the sharp photo in front of it, so where one fades into the
+other the content lines up. A cover crop slides vertically and the seam shows.
+The photo's own edges are feathered into it with a mask, and the framed-card
+shadow is gone — a picture floating on a background is the thing this should
+least look like.
+
+**`fitZoom` buys the size back.** The photo is allowed to grow past the viewport
+and be clipped, trading the plain wall at the top and the mat edge at the bottom
+for a bigger desk. The ceiling is not a matter of taste: past about 1.24 the
+wall calendar and the keyboard start being cut, and both are hotspots. That is
+written down next to the value.

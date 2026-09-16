@@ -60,8 +60,20 @@
 
   /* --- Geometry ----------------------------------------------------------- */
 
+  /* The desktop lives inside a CSS transform — it is scaled down onto the
+     monitor in the desk shot and scaled up again when the camera moves in. So
+     getBoundingClientRect reports SCALED pixels while every width, height, left
+     and top below is written in UNSCALED ones. Mixing the two is what pushed
+     windows off the right-hand edge. offsetWidth/Height are layout values and
+     ignore the transform; scaleOf converts when a pointer position has to cross
+     between the two. */
+  const scaleOf = (node) => {
+    const w = node.offsetWidth;
+    return w ? node.getBoundingClientRect().width / w : 1;
+  };
+
   function place(node, spec) {
-    const bounds = surface.getBoundingClientRect();
+    const bounds = { width: surface.offsetWidth, height: surface.offsetHeight };
     const w = Math.min(spec.w || 640, bounds.width - 24);
     const h = Math.min(spec.h || 440, bounds.height - 24);
 
@@ -94,22 +106,26 @@
 
       focus(id);
       dragging = true;
+      /* Grab offset measured in unscaled units, so the window does not jump
+         under the pointer when the desktop is not at 1:1. */
+      const k = scaleOf(surface);
       const r = node.getBoundingClientRect();
       const s = surface.getBoundingClientRect();
-      dx = e.clientX - (r.left - s.left);
-      dy = e.clientY - (r.top - s.top);
+      dx = e.clientX / k - (r.left - s.left) / k;
+      dy = e.clientY / k - (r.top - s.top) / k;
       handle.setPointerCapture(e.pointerId);
       node.classList.add('is-dragging');
     });
 
     handle.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      const s = surface.getBoundingClientRect();
-      const maxX = s.width - node.offsetWidth;
+      const k = scaleOf(surface);
+      const sw = surface.offsetWidth;
+      const sh = surface.offsetHeight;
       /* The title bar must stay reachable, so a window may hang off the right
          and bottom but never be dragged out by its own header. */
-      node.style.left = `${clamp(e.clientX - dx, -node.offsetWidth + 80, Math.max(0, maxX + node.offsetWidth - 80))}px`;
-      node.style.top = `${clamp(e.clientY - dy, 0, Math.max(0, s.height - 30))}px`;
+      node.style.left = `${clamp(e.clientX / k - dx, -node.offsetWidth + 80, Math.max(0, sw - 80))}px`;
+      node.style.top = `${clamp(e.clientY / k - dy, 0, Math.max(0, sh - 30))}px`;
     });
 
     const end = (e) => {

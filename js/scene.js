@@ -220,6 +220,7 @@
     if (typeof photo.screenAt === 'number') screenAt = photo.screenAt;
 
     stage.style.setProperty('--ar', (photo.w / photo.h).toFixed(4));
+    if (photo.fitZoom) stage.style.setProperty('--fit-zoom', String(photo.fitZoom));
     stage.style.setProperty('--overscan', (1 + OVERSCAN / 100).toFixed(4));
     stage.style.setProperty('--lamp-x', pct(images.lamp.x));
     stage.style.setProperty('--lamp-y', pct(images.lamp.y));

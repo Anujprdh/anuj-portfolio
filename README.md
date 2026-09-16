@@ -138,34 +138,36 @@ duplicated in the CSS, so these are the only numbers to change.
   box. `"target": null` means the object is measured but nothing is drawn for it.
 - **`lamp`** — the centre of the warm light wash over the scene.
 
-The current map is monitor → the desktop, the green wall calendar → Projects,
-the desk calendar → Experience, keyboard → Search, headphones → Music, and the
-glass → About. Every section also has an icon on the desktop itself, so nothing
-is ever only reachable behind a hotspot.
+The current map: the monitor opens the desktop, the green wall calendar →
+Projects, the pens on the riser → Experience, the AirPods-and-phone tray →
+Contact, the keyboard → Search, the headphones → Music, the desk calendar →
+Resume, and the glass → About. Every section also has an icon on the desktop
+itself, so nothing is ever only reachable behind a hotspot.
 
-### How the photo is framed, and what gets cropped
+### How the photo is framed
 
-The photo declares `"fit": "cover"` — it fills the window, which means it is
-cropped, because **it is taller than it is wide (736 × 785)**. On a normal
-widescreen window only about half its height is on screen at once.
+The photo is **taller than it is wide (736 × 785)**, and the monitor and the
+keyboard are about 59% of its height apart. No widescreen crop is that tall, so
+filling the window edge to edge would always lose one or the other. Three values
+in the manifest control the compromise:
 
-`"screenAt"` decides which half. It is where the monitor's screen sits
-vertically in the viewport: `0` is the top, `1` is the bottom, and `0.30` is
-what it ships as. The framing is worked out from that on every resize, so the
-monitor is always whole whatever shape the window is — a fixed crop cannot do
-that, because how much of the photo survives depends on the window's proportions.
+- **`"fit": "contain"`** — show the whole photo. What the desk needs, because
+  the keyboard is a hotspot. `"cover"` fills the window instead and crops.
+- **`"fitZoom": 1.20`** — how far past the viewport the photo may grow before
+  being clipped. `1` shows every pixel and leaves the desk small; higher trims
+  the top and bottom and makes everything bigger. **1.24 is the ceiling** — past
+  that the wall calendar and the keyboard start getting cut, and both are
+  hotspots.
+- **`"screenAt"`** — only used by `cover`. Where the monitor's screen sits
+  vertically in the viewport, `0` top, `1` bottom.
 
-**Lowering `screenAt` pushes the monitor up the frame and brings more of the
-desk below it into shot.** That is the dial to reach for if you want the
-keyboard visible. At the shipped value the keyboard is below the fold on a
-widescreen window, so its Search hotspot cannot be clicked there — Search still
-has a desktop icon, so nothing is unreachable.
+What is left either side of the photo is filled with a blurred, horizontally
+stretched copy of itself, and the photo's own left and right edges are feathered
+into it, so it bleeds off the frame instead of stopping at a line.
 
-The monitor and the keyboard are about 59% of the photo's height apart, and no
-16:9 crop is that tall, so there is no value of `screenAt` that shows both. The
-fixes are a wider photo — the same picture extended sideways, which is what an
-AI "uncrop" or "outpaint" tool does — or `"fit": "contain"`, which shows the
-whole photo and fills the surround with a blurred copy of itself.
+**A wider photograph would remove the compromise entirely** — the same picture
+extended sideways, which is what an AI "uncrop" or "outpaint" pass does. Then
+`"fit": "cover"` would fill the window with nothing lost.
 
 ---
 

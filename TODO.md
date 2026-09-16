@@ -11,22 +11,21 @@ choices, not yours. Each one is a `target` field in `content/images.json` →
 | Object in the photo | Opens | Why |
 |---|---|---|
 | **Monitor** | Enters the desktop | The main path. Visually dominant, as specified. |
-| Framed print above the monitor | Projects | Work put up on the wall to be looked at. |
-| Desk calendar, right | Experience | Dates and a history — the most literal match on the desk. |
-| Keyboard | Contact | Where you'd type a message from. |
-| Headphones on the pegboard | Skills | The weakest of the six. Say the word and it can move. |
+| Green 2022 calendar on the wall | Projects | Your pick. |
+| Pens on the riser | Experience | Your pick. |
+| AirPods-and-phone tray | Contact | Your pick — the things you'd actually reach for to answer someone. |
+| Keyboard | Search | Your pick. Where you'd type a query. |
+| Headphones on the pegboard | Music | Your pick. |
+| Desk calendar, right | Resume | Freed up when Experience moved to the pens. The only printed thing left on the desk. |
 | Glass, bottom right | About | "Sit down with a drink and read about me." |
 | Mouse | *nothing* — cursor easter egg only | Measured and sitting in the manifest, ready for the easter egg below. |
 
-Resume has no hotspot — it has a desktop icon like everything else, and a
-seventh marker started to make the photo look busy.
-
-**The keyboard's Search hotspot is below the fold on a widescreen window.** The
-photo is taller than it is wide, so filling the window crops it, and the monitor
-and keyboard are further apart than any 16:9 crop is tall. Lower `screenAt` in
-`content/images.json` to bring the keyboard into shot at the cost of the top of
-the frame, or supply a wider version of the photo — an AI "uncrop"/"outpaint"
-pass on the same image would fix it outright.
+**A wider version of the photo would be the single biggest improvement.** It is
+736 × 785 — taller than it is wide — so it cannot fill a widescreen window
+without cropping away either the wall calendar or the keyboard, and both are
+hotspots. Showing it whole is the compromise. An AI "uncrop"/"outpaint" pass
+that extends the same picture sideways to roughly 16:9 would let it fill the
+frame with nothing lost, and would be close to a straight file swap.
 
 Say the word if you'd rather move any of these.
 

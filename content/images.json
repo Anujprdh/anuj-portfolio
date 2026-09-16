@@ -13,9 +13,11 @@
       "label": "DESK PHOTO",
       "credit": "Photograph sourced from Pinterest.",
       "preload": true,
-      "fit": "cover",
-      "_fit": "cover fills the viewport and crops; contain shows the whole photo and needs a surround. screenAt is where the monitor screen sits vertically in the viewport when cover crops, 0 = top, 1 = bottom. This photo is taller than it is wide, so on a widescreen window roughly half its height is off screen; lowering screenAt pushes the monitor up the frame and brings more of the desk below it into shot.",
-      "screenAt": 0.3
+      "fit": "contain",
+      "_fit": "contain shows the WHOLE photo and fills what is left with a blurred, stretched copy of itself; cover fills the viewport and crops. This photo is taller than it is wide, and the monitor and the keyboard are about 59% of its height apart, so cover cannot show both - contain is the only way the keyboard exists on screen. screenAt only applies to cover: it is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom.",
+      "screenAt": 0.3,
+      "fitZoom": 1.2,
+      "_fitZoom": "How far past the viewport the photo is allowed to grow before being clipped, when fit is contain. 1 shows every pixel; higher makes the desk bigger and trims the top and bottom. 1.24 is the ceiling here - beyond it the wall calendar and the keyboard start being cut, and those are hotspots."
     },
     "portrait": {
       "src": "assets/img/portrait.jpg",
@@ -162,14 +164,24 @@
         "height": 0.1809
       },
       {
-        "id": "deskcal",
+        "id": "pencils",
         "target": "experience",
         "label": "Experience",
         "hint": "Where I have worked",
-        "left": 0.839,
-        "top": 0.592,
-        "width": 0.112,
-        "height": 0.134
+        "left": 0.4307,
+        "top": 0.6306,
+        "width": 0.1576,
+        "height": 0.0471
+      },
+      {
+        "id": "tray",
+        "target": "contact",
+        "label": "Contact",
+        "hint": "Send a message",
+        "left": 0.2065,
+        "top": 0.6166,
+        "width": 0.2011,
+        "height": 0.065
       },
       {
         "id": "keyboard",
@@ -177,9 +189,9 @@
         "label": "Search",
         "hint": "Find anything here",
         "left": 0.224,
-        "top": 0.783,
+        "top": 0.79,
         "width": 0.363,
-        "height": 0.102
+        "height": 0.112
       },
       {
         "id": "headphones",
@@ -190,6 +202,16 @@
         "top": 0.312,
         "width": 0.146,
         "height": 0.159
+      },
+      {
+        "id": "deskcal",
+        "target": "resume",
+        "label": "Resume",
+        "hint": "The short version",
+        "left": 0.839,
+        "top": 0.592,
+        "width": 0.112,
+        "height": 0.134
       },
       {
         "id": "drink",

@@ -400,3 +400,23 @@ and be clipped, trading the plain wall at the top and the mat edge at the bottom
 for a bigger desk. The ceiling is not a matter of taste: past about 1.24 the
 wall calendar and the keyboard start being cut, and both are hotspots. That is
 written down next to the value.
+
+---
+
+## Filling the frame, and giving up the keyboard
+
+**The photo fills the window and the bottom of the desk is cropped away.**
+Asked for directly, with the keyboard and mouse accepted as the cost. The
+monitor and the keyboard are about 59% of the photo's height apart and no
+widescreen crop is that tall, so this was always one or the other; filling the
+frame won. Both objects keep their measurements in the manifest with a null
+target, so nothing is drawn for them — a hotspot that cannot be seen but can
+still be reached with Tab is worse than no hotspot. Search is on the desktop.
+
+**The screen rectangle was wrong by two pixels and it showed.**
+A sliver of the photo's own screen was visible down the left-hand edge, and the
+overlay was five pixels narrow. The earlier measurement had been taken by
+sampling a few scan lines by eye. All four edges are now found by scanning
+outward until the warm bezel turns into the cool screen and taking the median
+across the entire edge, which puts every edge within a pixel. At this scale two
+pixels is a bright line against a dark desktop, so it is worth the rigour.

@@ -14,18 +14,19 @@ choices, not yours. Each one is a `target` field in `content/images.json` →
 | Green 2022 calendar on the wall | Projects | Your pick. |
 | Pens on the riser | Experience | Your pick. |
 | AirPods-and-phone tray | Contact | Your pick — the things you'd actually reach for to answer someone. |
-| Keyboard | Search | Your pick. Where you'd type a query. |
+| Keyboard | *nothing* — below the crop | Was Search. Filling the frame crops the bottom of the desk away; Search is on the desktop instead. |
 | Headphones on the pegboard | Music | Your pick. |
 | Desk calendar, right | Resume | Freed up when Experience moved to the pens. The only printed thing left on the desk. |
 | Glass, bottom right | About | "Sit down with a drink and read about me." |
-| Mouse | *nothing* — cursor easter egg only | Measured and sitting in the manifest, ready for the easter egg below. |
+| Mouse | *nothing* — below the crop | Measured and sitting in the manifest, ready if the framing ever changes. |
 
 **A wider version of the photo would be the single biggest improvement.** It is
-736 × 785 — taller than it is wide — so it cannot fill a widescreen window
-without cropping away either the wall calendar or the keyboard, and both are
-hotspots. Showing it whole is the compromise. An AI "uncrop"/"outpaint" pass
-that extends the same picture sideways to roughly 16:9 would let it fill the
-frame with nothing lost, and would be close to a straight file swap.
+736 × 785 — taller than it is wide — so filling a widescreen window crops the
+bottom of the desk away, which is where the keyboard and mouse went. An AI
+"uncrop"/"outpaint" pass that extends the same picture sideways to roughly 16:9
+would let it fill the frame with nothing lost, bring both back, and be close to
+a straight file swap. It is also still only 736px wide, so it is being blown up
+about 2x either way.
 
 Say the word if you'd rather move any of these.
 

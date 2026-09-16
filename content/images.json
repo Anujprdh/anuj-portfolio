@@ -13,11 +13,9 @@
       "label": "DESK PHOTO",
       "credit": "Photograph sourced from Pinterest.",
       "preload": true,
-      "fit": "contain",
-      "_fit": "contain shows the WHOLE photo and fills what is left with a blurred, stretched copy of itself; cover fills the viewport and crops. This photo is taller than it is wide, and the monitor and the keyboard are about 59% of its height apart, so cover cannot show both - contain is the only way the keyboard exists on screen. screenAt only applies to cover: it is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom.",
-      "screenAt": 0.3,
-      "fitZoom": 1.2,
-      "_fitZoom": "How far past the viewport the photo is allowed to grow before being clipped, when fit is contain. 1 shows every pixel; higher makes the desk bigger and trims the top and bottom. 1.24 is the ceiling here - beyond it the wall calendar and the keyboard start being cut, and those are hotspots."
+      "fit": "cover",
+      "_fit": "cover fills the viewport and crops; contain shows the whole photo and fills the surround with a blurred stretched copy of itself. This photo is taller than it is wide, so cover crops away the bottom of the desk - the keyboard and mouse are off screen, which is accepted. screenAt is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom; raising it shows more wall above the monitor, lowering it shows more desk below.",
+      "screenAt": 0.38
     },
     "portrait": {
       "src": "assets/img/portrait.jpg",
@@ -134,14 +132,14 @@
     }
   },
   "screen": {
-    "_comment": "Where the monitor screen sits inside the desk photo, as 0-1 fractions of it. This monitor faces the camera square on, so it is a plain rectangle: no corner list and no skew, unlike the previous photo. Measured off the photo pixels by finding the panel inside its bezel.",
-    "left": 0.2717,
-    "top": 0.2994,
-    "width": 0.4429,
-    "height": 0.2344
+    "_comment": "Where the monitor screen sits inside the desk photo, as 0-1 fractions. This monitor faces the camera square on, so it is a plain rectangle - no corner list and no skew. All four edges were found by scanning outward until the warm bezel turns into the cool screen, taking the median across the whole edge; eyeballing it left slivers of the real screen showing through at the left and right.",
+    "left": 0.269,
+    "top": 0.2981,
+    "width": 0.4497,
+    "height": 0.2382
   },
   "hotspots": {
-    "_comment": "Clickable objects in the desk photo, in the same 0-1 fractions. 'target' is the window the desktop opens; null means the object is measured but nothing is drawn for it. Read off a fractional grid laid over the photo - nudge any value here, no code change.",
+    "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the window the desktop opens; null means the object is measured but nothing is drawn for it - either it is decoration, or it falls outside the crop. Read off a fractional grid laid over the photo; nudge any value here, no code change.",
     "items": [
       {
         "id": "monitor",
@@ -185,9 +183,9 @@
       },
       {
         "id": "keyboard",
-        "target": "search",
+        "target": null,
         "label": "Search",
-        "hint": "Find anything here",
+        "hint": "Below the crop on a widescreen window; Search has a desktop icon.",
         "left": 0.224,
         "top": 0.79,
         "width": 0.363,
@@ -227,7 +225,7 @@
         "id": "mouse",
         "target": null,
         "label": "Mouse",
-        "hint": "",
+        "hint": "Below the crop on a widescreen window; Search has a desktop icon.",
         "left": 0.649,
         "top": 0.806,
         "width": 0.092,

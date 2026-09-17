@@ -536,3 +536,13 @@ the JPEG's soft transition; the right and bottom edges needed a full pixel,
 because a thin line still showed there at 1920 x 1080 — the lower bezel is in
 shadow, so its edge is the softest. Checked by sampling across all four seams at
 1280, 1440, 1512 and 1920 wide rather than by eye.
+
+**Bug: every hotspot opened the last window that had been open.**
+Reported as tablet, phone and mic all opening Skills. Opening a window writes
+its name into the address bar for deep linking, and entering the desktop let
+the address bar win over the hotspot that was clicked. Pulling back out to the
+desk never cleared it, so after one window every hotspot reopened that window.
+Two fixes: an object clicked on the desk always wins, and the address bar is
+only read when nothing was asked for (a deep link, or the monitor itself); and
+returning to the desk clears the hash. Reproduced and verified by clicking the
+hotspots in sequence in a real browser, not by reading the code.

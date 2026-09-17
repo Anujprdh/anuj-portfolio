@@ -668,10 +668,12 @@
       if (clockTimer) clearInterval(clockTimer);
       clockTimer = setInterval(() => { clock.textContent = clockText(); }, 15000);
 
-      /* A deep link in the address bar wins over whatever the hotspot asked for. */
-      if (!openPath(window.location.hash)) {
-        AP.windows.open(target && REGISTRY[target] ? target : 'home');
-      }
+      /* Something the visitor just clicked on the desk always wins. The address
+         bar is only consulted when nothing was asked for — arriving from a deep
+         link, or through the monitor itself. Letting the hash win every time
+         meant the last window opened hijacked every hotspot after it. */
+      if (target && REGISTRY[target]) AP.windows.open(target);
+      else if (!openPath(window.location.hash)) AP.windows.open('home');
     }
 
     /* Put it back to sleep when the camera pulls out, so what is left on the
@@ -682,6 +684,10 @@
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
       AP.windows.closeAll();
       surface.replaceChildren(staticWindow(REGISTRY.home));
+      /* Back at the desk nothing is open, so the address should not say
+         otherwise — a stale hash would reopen that window on the next visit
+         to the monitor, and on a reload. */
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
 
     /* offsetWidth/Height, not getBoundingClientRect: the frame sits inside a

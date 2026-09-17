@@ -356,8 +356,8 @@
   pointer-events: none;
   background: radial-gradient(
     34% 42% at var(--lamp-x, 68%) var(--lamp-y, 18%),
-    rgba(255, 193, 116, 0.30),
-    rgba(255, 170, 90, 0.10) 45%,
+    rgba(255, 214, 160, 0.12),
+    rgba(255, 190, 120, 0.04) 45%,
     transparent 72%
   );
   mix-blend-mode: screen;
@@ -452,9 +452,9 @@
               box-shadow var(--d-base) var(--ease-out);
 }
 
-/* The discoverability marker. A ring rather than a filled dot, and with a
-   real drop shadow: a plain amber dot on the lit lampshade reads as a dead
-   pixel on the photograph rather than as something to click. */
+/* The discoverability marker. White, to match the monochrome desktop, and a
+   ring with a real drop shadow rather than a filled dot, which on a photograph
+   reads as a dead pixel rather than as something to click. */
 .hotspot__ring::after {
   content: "";
   position: absolute;
@@ -464,16 +464,15 @@
   height: 14px;
   margin: -7px 0 0 -7px;
   border-radius: 50%;
-  border: 1.5px solid var(--c-accent);
-  background: rgba(255, 174, 87, 0.18);
-  box-shadow: 0 0 12px -1px var(--c-accent-glow), 0 1px 4px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid #fff;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 10px -1px rgba(255, 255, 255, 0.7), 0 1px 4px rgba(0, 0, 0, 0.6);
   opacity: 0.5;
   animation: hotspot-pulse 2.8s var(--ease-io) infinite;
   transition: opacity var(--d-base) var(--ease-out);
 }
 
-/* The monitor already says "click the screen to enter", so it does not get
-   a dot on top of that. */
+/* The monitor is obviously the way in, so it does not get a dot as well. */
 .hotspot--monitor .hotspot__ring::after { display: none; }
 
 @keyframes hotspot-pulse {
@@ -483,12 +482,12 @@
 
 .hotspot:hover .hotspot__ring,
 .hotspot:focus-visible .hotspot__ring {
-  background: rgba(255, 174, 87, 0.07);
-  border-color: var(--c-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #fff;
   box-shadow:
-    0 0 0 1px var(--c-accent-glow),
-    0 0 34px -8px var(--c-accent),
-    inset 0 0 36px -14px var(--c-accent);
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 30px -8px rgba(255, 255, 255, 0.8),
+    inset 0 0 30px -14px rgba(255, 255, 255, 0.6);
 }
 
 .hotspot:hover .hotspot__ring::after,
@@ -505,10 +504,13 @@
   font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--c-bg-deep);
-  background: var(--c-accent);
-  padding: 3px var(--s-2);
-  border-radius: var(--radius-sm);
+  color: #111;
+  background: #fff;
+  border: 2px solid #111;
+  padding: 2px var(--s-2);
+  border-radius: 4px;
+  font-family: var(--f-mono);
+  font-weight: 700;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--d-fast) var(--ease-out),
@@ -521,20 +523,6 @@
   transform: translate(-50%, 100%) translateY(0);
 }
 
-/* The lamp runs off the top of the frame, so a label above the box would be
-   clipped on any viewport taller than the photo. This one sits inside. */
-.hotspot--lamp .hotspot__label {
-  bottom: var(--s-3);
-  transform: translate(-50%, 0) translateY(4px);
-}
-
-.hotspot--lamp:hover .hotspot__label,
-.hotspot--lamp:focus-visible .hotspot__label {
-  transform: translate(-50%, 0);
-}
-
-/* Everything on the glass and the desk clears out of the way as the camera
-   moves, so the last thing seen is the screen itself. */
 /* The desk markers clear out of the way as the camera moves in, and come back
    when it pulls out. */
 body[data-stage="zooming"] .hotspot,

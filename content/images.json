@@ -6,16 +6,16 @@
   ],
   "images": {
     "desk": {
-      "src": "assets/img/desktop.png",
-      "alt": "A softly lit desk at night: a widescreen monitor on a wooden riser, a mechanical keyboard and mouse on a pale deskmat, potted plants, a small digital clock, headphones on a pegboard, and framed prints on the wall behind, all washed in blue light.",
+      "src": "assets/img/desk.jpg",
+      "alt": "A dim desk at dusk: a widescreen monitor showing a document, a boom-arm microphone beside a small parts cabinet, a stack of books, a phone and a drawing tablet on a wooden desktop, and an architect lamp arching overhead.",
       "w": 736,
-      "h": 785,
+      "h": 450,
       "label": "DESK PHOTO",
       "credit": "Photograph sourced from Pinterest.",
       "preload": true,
       "fit": "cover",
-      "_fit": "cover fills the viewport and crops; contain shows the whole photo and fills the surround with a blurred stretched copy of itself. This photo is taller than it is wide, so cover crops away the bottom of the desk - the keyboard and mouse are off screen, which is accepted. screenAt is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom; raising it shows more wall above the monitor, lowering it shows more desk below.",
-      "screenAt": 0.38
+      "screenAt": 0.37,
+      "_fit": "cover fills the viewport and crops. This photo is landscape, so on a widescreen window only a thin strip of wall and floor is lost and every hotspot stays in shot. screenAt is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom."
     },
     "portrait": {
       "src": "assets/img/portrait.jpg",
@@ -132,118 +132,70 @@
     }
   },
   "screen": {
-    "_comment": "Where the monitor screen sits inside the desk photo, as 0-1 fractions. This monitor faces the camera square on, so it is a plain rectangle - no corner list and no skew. All four edges were found by scanning outward until the warm bezel turns into the cool screen, taking the median across the whole edge; eyeballing it left slivers of the real screen showing through at the left and right.",
-    "left": 0.269,
-    "top": 0.2981,
-    "width": 0.4497,
-    "height": 0.2382
+    "_comment": "The lit area of the monitor inside the desk photo, as 0-1 fractions. The monitor faces the camera square on, so it is a plain rectangle. Found by walking inward across the bezel and the thin black panel border to the first lit pixel, and taking the most common result across each whole edge. The black border is deliberately left showing: real panels have one.",
+    "left": 0.5598,
+    "top": 0.2778,
+    "width": 0.2894,
+    "height": 0.2556
   },
   "hotspots": {
-    "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the window the desktop opens; null means the object is measured but nothing is drawn for it - either it is decoration, or it falls outside the crop. Read off a fractional grid laid over the photo; nudge any value here, no code change.",
+    "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the page of the portfolio it opens. Boxes were drawn onto the photo and checked by eye before being written here.",
     "items": [
       {
         "id": "monitor",
         "target": "os",
         "label": "Enter",
-        "hint": "Open the desktop",
-        "left": 0.241,
-        "top": 0.268,
-        "width": 0.452,
-        "height": 0.252
+        "hint": "Open the portfolio",
+        "left": 0.5435,
+        "top": 0.2578,
+        "width": 0.322,
+        "height": 0.3133
       },
       {
-        "id": "calendar",
-        "target": "projects",
-        "label": "Projects",
-        "hint": "Things I have built",
-        "left": 0.0815,
-        "top": 0.1503,
-        "width": 0.1834,
-        "height": 0.1809
-      },
-      {
-        "id": "pencils",
-        "target": "experience",
-        "label": "Experience",
-        "hint": "Where I have worked",
-        "left": 0.4307,
-        "top": 0.6306,
-        "width": 0.1576,
-        "height": 0.0471
-      },
-      {
-        "id": "tray",
-        "target": "contact",
-        "label": "Contact",
-        "hint": "Send a message",
-        "left": 0.2065,
-        "top": 0.6166,
-        "width": 0.2011,
-        "height": 0.065
-      },
-      {
-        "id": "keyboard",
-        "target": null,
-        "label": "Search",
-        "hint": "Below the crop on a widescreen window; Search has a desktop icon.",
-        "left": 0.224,
-        "top": 0.79,
-        "width": 0.363,
-        "height": 0.112
-      },
-      {
-        "id": "headphones",
+        "id": "mic",
         "target": "music",
         "label": "Music",
         "hint": "What I listen to",
-        "left": 0.73,
-        "top": 0.312,
-        "width": 0.146,
-        "height": 0.159
+        "left": 0.1291,
+        "top": 0.4111,
+        "width": 0.1603,
+        "height": 0.1733
       },
       {
-        "id": "deskcal",
-        "target": "resume",
-        "label": "Resume",
-        "hint": "The short version",
-        "left": 0.839,
-        "top": 0.592,
-        "width": 0.112,
-        "height": 0.134
+        "id": "phone",
+        "target": "contact",
+        "label": "Contact",
+        "hint": "Get in touch",
+        "left": 0.3451,
+        "top": 0.7133,
+        "width": 0.0584,
+        "height": 0.1
       },
       {
-        "id": "drink",
-        "target": "about",
-        "label": "About",
-        "hint": "A bit about me",
-        "left": 0.846,
-        "top": 0.72,
-        "width": 0.095,
-        "height": 0.115
+        "id": "tablet",
+        "target": "projects",
+        "label": "Projects",
+        "hint": "Things I have built",
+        "left": 0.462,
+        "top": 0.6356,
+        "width": 0.2473,
+        "height": 0.1956
       },
       {
-        "id": "mouse",
-        "target": null,
-        "label": "Mouse",
-        "hint": "Below the crop on a widescreen window; Search has a desktop icon.",
-        "left": 0.649,
-        "top": 0.806,
-        "width": 0.092,
-        "height": 0.057
+        "id": "books",
+        "target": "experience",
+        "label": "Experience",
+        "hint": "Where I have worked",
+        "left": 0.3492,
+        "top": 0.5289,
+        "width": 0.1372,
+        "height": 0.1044
       }
     ]
   },
   "lamp": {
-    "_comment": "Centre of the desk lamp's warm glow, as 0-1 fractions of the photo.",
-    "x": 0.876,
-    "y": 0.414
-  },
-  "clock": {
-    "_comment": "The little digital clock on the riser. A live time is drawn over its face so it is not frozen at the minute the photo was taken. It shows hours above minutes, as the real one does.",
-    "left": 0.7486,
-    "top": 0.5682,
-    "width": 0.0625,
-    "height": 0.0624,
-    "hour12": false
+    "_comment": "Centre of the desk lamp's light, as 0-1 fractions of the photo.",
+    "x": 0.7745,
+    "y": 0.1
   }
 }

@@ -104,8 +104,9 @@ windows, so whatever is on screen can be copied out of the address bar and sent.
 
 | Link | Lands on |
 |---|---|
-| `#/about`, `#/skills`, `#/contact`, … | that window |
-| `#/projects/<id>` | that project, `id` being the one in `projects.json` |
+| `#/about`, `#/skills`, `#/contact`, … | that page |
+| `#/projects/embedded` | one category of projects |
+| `#/projects/<id>` | the project list, scrolled to that project |
 
 `?nointro` goes to the desk scene without the boot sequence, and `?nointro=os`
 to the desktop. Both are mostly for not sitting through the intro on every
@@ -136,50 +137,28 @@ The bottom of `content/images.json` describes where things are **inside the desk
 photo**, as 0–1 fractions of it — `0.5` means halfway across. Nothing here is
 duplicated in the CSS, so these are the only numbers to change.
 
-- **`screen`** — the monitor's glass, where the desktop is drawn. This monitor
-  faces the camera square on, so it is a plain rectangle with no corner list and
-  no skew. Measured off the photo's own pixels. Only worth touching if the photo
-  is re-cropped.
-- **`clock`** — the face of the little digital clock on the riser. A live time
-  is drawn over it so it is not frozen at the minute the photo was taken.
+- **`screen`** — the lit area of the monitor, where the desktop is drawn. This
+  monitor faces the camera square on, so it is a plain rectangle. Measured off
+  the photo's own pixels. Only worth touching if the photo is re-cropped.
 - **`hotspots.items`** — the clickable objects. Change a `target` to point an
-  object at a different window, or nudge `left/top/width/height` to move the
-  box. `"target": null` means the object is measured but nothing is drawn for it.
-- **`lamp`** — the centre of the warm light wash over the scene.
+  object at a different page, or nudge `left/top/width/height` to move the box.
+  `"target": null` means the object is measured but nothing is drawn for it.
+- **`lamp`** — the centre of the warm light over the scene.
 
-The current map: the monitor opens the desktop, the green wall calendar →
-Projects, the pens on the riser → Experience, the AirPods-and-phone tray →
-Contact, the headphones → Music, the desk calendar → Resume, and the glass →
-About. Every section also has an icon on the desktop itself, so nothing is ever
-only reachable behind a hotspot.
+The current map: the monitor opens the portfolio, the **microphone → Music**,
+the **phone → Contact**, the **tablet → Projects**, and the **books →
+Experience**. Every page is also in the portfolio's own sidebar, so nothing is
+ever only reachable through a hotspot.
 
-The keyboard and the mouse are measured in the manifest but have no target:
-they sit below the crop on a widescreen window, and a hotspot nobody can see
-that can still be tabbed to is worse than no hotspot. Search is on the desktop.
+A `clock` block can be added back to the manifest to draw a live time over a
+clock in the photo; it is switched off for now.
 
 ### How the photo is framed
 
-The photo is **taller than it is wide (736 × 785)**, so filling a widescreen
-window means cropping it — roughly the bottom fifth of the desk goes, taking the
-keyboard and mouse with it. That is the deliberate choice: filling the frame
-matters more than those two hotspots.
-
-Two values control it:
-
-- **`"fit": "cover"`** — fill the window and crop. `"contain"` instead shows the
-  whole photo and fills the surround with a blurred, horizontally stretched copy
-  of itself, with the photo's edges feathered into it. Use that if the keyboard
-  ever needs to be reachable again.
-- **`"screenAt": 0.38`** — where the monitor's screen sits vertically in the
-  viewport, `0` top, `1` bottom. Raising it shows more wall above the monitor;
-  lowering it shows more desk below. The framing is recomputed from this on
-  every resize, so the monitor is always whole whatever shape the window is — a
-  fixed crop cannot manage that, because how much of the photo survives depends
-  on the window's proportions.
-
-**A wider photograph would remove the trade-off entirely** — the same picture
-extended sideways, which is what an AI "uncrop" or "outpaint" pass does. Nothing
-would need cropping and the keyboard would come back.
+The photo is landscape (736 × 450), so `"fit": "cover"` fills a widescreen
+window losing only a thin strip of wall and floor, and every hotspot stays in
+shot. `"screenAt"` is where the monitor's screen sits vertically in the
+viewport, `0` top, `1` bottom.
 
 Mobile is a separate layout path and is not built yet (Phase 5). None of this
 applies there.
@@ -193,8 +172,8 @@ manifest already points at these exact filenames.
 
 | File to supply | Path | Target size | Notes |
 |---|---|---|---|
-| **Desk photo — bigger version** | `assets/img/desktop.png` | **~1600 × 1700**, JPEG **quality 75–80, under 450 KB** | **Supplied, but at 736 × 785**, so it is being blown up roughly 2× and looks soft. Everything is measured against this exact framing, so a larger version of *the same image* is a one-file swap with no code change. It is also a 780 KB PNG — the same picture as a JPEG would be a fraction of that, and it is the one asset the boot bar waits on. |
-| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" in the Welcome window. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
+| **Desk photo — bigger version** | `assets/img/desk.jpg` | **~2400 × 1467**, JPEG quality 80, under 450 KB | **Supplied at 736 × 450** (made from `desktop 2.png`, 92 KB). It is blown up about 2× on a laptop, so it looks soft. Everything is measured against this framing, so a larger export of *the same image* is a one-file swap with no code change. |
+| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" on the Home page. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
 | Photo of you | `assets/img/portrait.jpg` | 800 × 800 square, under 120 KB | About window |
 | ImpactIQ thumb | `assets/img/projects/impactiq-thumb.jpg` | 640 × 400, under 90 KB | Project grid card |
 | ImpactIQ photos ×3 | `assets/img/projects/impactiq-1/-2/-3.jpg` | 1600 × 1000, under 250 KB each | Rig, wiring, dashboard |
@@ -269,14 +248,14 @@ css/
   reset.css           Browser defaults flattened
   theme.css           EVERY colour, font, space, easing curve — edit here
   scene.css           Boot sequence + workbench stage
-  os.css              Retro desktop shell + window contents
+  os.css              Desktop, window chrome and the portfolio pages
   responsive.css      Breakpoints; mobile is a separate path, not a squeeze
 js/
   utils.js            Shared helpers, on window.AP.util
   content.js          JSON loading + the image manifest
   boot.js             Boot sequence and START card
   scene.js            Workbench, parallax, hotspots   (Phase 2)
-  os.js               Desktop shell and what is in each window
+  os.js               Desktop shell, the portfolio window and its pages
   windows.js          Window manager: open/focus/drag/minimise/close
 content/              All copy, as JSON
 assets/img/           Photos and screenshots

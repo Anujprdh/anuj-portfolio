@@ -1,274 +1,222 @@
 /* ---------------------------------------------------------------------------
    os.js — the retro desktop that lives inside the monitor.
 
-   Builds the shell (desktop, icons, taskbar, clock, CRT overlay) and every
-   window's contents. The window MANAGER is windows.js; this file only says
-   what the windows are and what goes in them.
+   One maximised window holds the whole portfolio, laid out like a personal
+   site from the late nineties: a sidebar with the name and the page list, and
+   long-form pages beside it. The window manager (windows.js) still owns the
+   chrome — minimise, maximise, close, drag — so it behaves like a desktop;
+   this file says what is in the window and how its pages change.
 
-   The same shell is rendered twice: once full size into #os, and once, inert
-   and scaled down, onto the monitor in the desk scene — so what you see on the
-   glass before you click is the real thing, not a picture of it.
+   The same shell is rendered once. It sits inert on the monitor in the desk
+   shot and is woken up in place when the camera moves in, so what is on the
+   glass before the click is exactly what the click opens.
    --------------------------------------------------------------------------- */
 
 (function (AP) {
   'use strict';
 
-  const { $, el } = AP.util;
-
-  const ICON = {
-    home: '⌂', about: '▤', experience: '⌸', projects: '▦',
-    skills: '⚙', contact: '✉', resume: '▧', project: '▪',
-    search: '⌕', music: '♫',
-  };
-
-  let clockTimer = null;
+  const { el } = AP.util;
 
   /* --- Small shared pieces ------------------------------------------------ */
 
-  const section = (title, children) =>
-    el('section', { class: 'doc__section' }, [
-      el('h3', { class: 'doc__h3', text: title }),
-      ...[].concat(children),
-    ]);
+  const para = (t) => el('p', { text: t });
+  const h1 = (t) => el('h1', { class: 'page__title', text: t });
+  const h2 = (t) => el('h2', { class: 'page__h2', text: t });
+  const h3 = (t) => el('h3', { class: 'page__h3', text: t });
+  const bullets = (items) => el('ul', { class: 'page__list' }, items.map((t) => el('li', { text: t })));
 
-  const para = (t) => el('p', { class: 'doc__p', text: t });
-
-  const chips = (items) =>
-    el('ul', { class: 'chips' }, items.map((t) => el('li', { class: 'chip', text: t })));
-
-  const bullets = (items) =>
-    el('ul', { class: 'doc__list' }, items.map((t) => el('li', { text: t })));
-
-  /* A link that is only rendered when the URL is real. Every project has
-     PLACEHOLDER_ strings in it until the repos are filled in, and a dead link
-     is worse than no link. */
+  /* A link that is only rendered when the URL is real. Projects carry
+     PLACEHOLDER_ strings until the repos are filled in, and a dead link is
+     worse than no link. */
   function linkOut(label, url) {
     if (!url || String(url).startsWith('PLACEHOLDER_')) return null;
-    return el('a', {
-      class: 'btn-link', href: url, target: '_blank', rel: 'noopener noreferrer', text: label,
-    });
+    return el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: label });
   }
 
-  /* --- Window contents ---------------------------------------------------- */
+  const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-  function buildHome() {
+  /* --- Pages ---------------------------------------------------------------
+     Each page returns the nodes that go in the content column. `nav` is how a
+     page moves to another page, so a link inside the Search results or the
+     home page goes through the same route as the sidebar. */
+
+  function pageHome(nav) {
     const site = AP.content.get('site');
     const s = site.screen;
 
-    const nav = ['about', 'experience', 'projects', 'contact'].map((id) =>
-      el('button', {
-        type: 'button', class: 'home__nav-btn',
-        onclick: () => AP.windows.open(id),
-      }, [id.toUpperCase()])
-    );
-
-    return el('div', { class: 'home' }, [
-      el('div', { class: 'home__main' }, [
-        el('p', { class: 'home__greeting' }, [
-          s.greeting,
-          /* The waving GIF lives here now that the monitor shows the desktop
-             rather than a title card. hideIfMissing means the line simply
-             closes up until the file is supplied. */
-          s.wave ? AP.content.image('wave', {
-            class: 'home__wave', hideIfMissing: true, alt: '', eager: true,
-          }) : null,
-        ]),
-        el('h2', { class: 'home__name', text: site.name }),
-        el('p', { class: 'home__role', text: s.role }),
-        el('p', { class: 'home__meta', text: `${s.focus}  ·  ${s.location}` }),
-        el('nav', { class: 'home__nav', 'aria-label': 'Sections' }, nav),
+    return [
+      el('p', { class: 'home__greeting' }, [
+        s.greeting,
+        /* hideIfMissing: until the GIF is supplied the line simply closes up. */
+        s.wave ? AP.content.image('wave', { class: 'home__wave', hideIfMissing: true, alt: '', eager: true }) : null,
+      ]),
+      el('h1', { class: 'home__name', text: site.name }),
+      el('p', { class: 'home__role', text: s.role }),
+      el('p', { class: 'home__meta', text: `${s.focus} · ${s.location}` }),
+      el('hr', { class: 'page__rule' }),
+      el('p', {}, [
+        'Thanks for stopping by. This is a small desktop holding my work — the ',
+        navLink('projects', 'projects', nav), ' I have built, the ',
+        navLink('experience', 'places I have worked', nav), ', and how to ',
+        navLink('contact', 'get in touch', nav), '. Use the list on the left to move around.',
       ]),
       el('p', { class: 'home__status' }, [
-        el('span', { class: 'dot', 'aria-hidden': 'true' }),
+        el('span', { class: 'home__dot', 'aria-hidden': 'true' }),
         site.availability,
       ]),
-    ]);
+    ];
   }
 
-  function buildAbout() {
+  function navLink(route, label, nav) {
+    return el('a', {
+      href: `#/${route}`,
+      text: label,
+      onclick: (e) => { e.preventDefault(); nav(route); },
+    });
+  }
+
+  function pageAbout() {
     const a = AP.content.get('about');
     const ed = a.education;
 
-    return el('article', { class: 'doc' }, [
-      el('div', { class: 'doc__lede' }, [
-        el('div', { class: 'doc__portrait' }, [AP.content.image(a.portrait, { class: 'portrait' })]),
-        el('div', {}, a.body.map(para)),
+    return [
+      h1('About Me'),
+      el('figure', { class: 'page__portrait' }, [AP.content.image(a.portrait)]),
+      ...a.body.map(para),
+      h2('Education'),
+      el('p', {}, [
+        el('b', { text: ed.credential }), el('br'),
+        `${ed.school} · ${ed.year} · GPA ${ed.gpa}`,
       ]),
-      section('Education', [
-        el('p', { class: 'doc__p' }, [
-          el('b', { text: ed.credential }), el('br'),
-          `${ed.school} · ${ed.year} · GPA ${ed.gpa}`,
-        ]),
-        ed.honours && ed.honours.length ? bullets(ed.honours) : null,
-      ]),
-      section('Certifications',
-        el('ul', { class: 'doc__list' }, a.certifications.map((c) =>
-          el('li', {}, [el('b', { text: c.name }), ` — ${c.detail} (${c.year})`])
-        ))
-      ),
-      section('Languages', chips(a.languages.map((l) => `${l.name} — ${l.level}`))),
-    ]);
+      ed.honours && ed.honours.length ? bullets(ed.honours) : null,
+      h2('Certifications'),
+      el('ul', { class: 'page__list' }, a.certifications.map((c) =>
+        el('li', {}, [el('b', { text: c.name }), ` — ${c.detail} (${c.year})`])
+      )),
+      h2('Languages'),
+      bullets(a.languages.map((l) => `${l.name} — ${l.level}`)),
+    ];
   }
 
-  function buildExperience() {
+  function pageExperience() {
     const x = AP.content.get('experience');
-    return el('article', { class: 'doc' }, x.roles.map((r) =>
-      el('section', { class: 'role' }, [
-        el('h3', { class: 'role__title', text: r.title }),
-        el('p', { class: 'role__meta', text: `${r.company} · ${r.location}` }),
-        el('p', { class: 'role__dates', text: `${r.start} — ${r.end}` }),
+    return [
+      h1('Experience'),
+      ...x.roles.flatMap((r) => [
+        el('div', { class: 'role__head' }, [
+          el('h2', { class: 'page__h2', text: r.company }),
+          el('span', { class: 'role__dates', text: `${r.start} – ${r.end}` }),
+        ]),
+        el('p', { class: 'role__title' }, [el('b', { text: r.title }), ` · ${r.location}`]),
         para(r.summary),
         bullets(r.bullets),
-      ])
-    ));
-  }
-
-  function projectCard(item) {
-    return el('li', {}, [
-      el('button', {
-        type: 'button',
-        class: `card${item.featured ? ' card--featured' : ''}`,
-        onclick: () => openProject(item.id),
-      }, [
-        el('span', { class: 'card__thumb' }, [AP.content.image(item.thumb, { alt: '' })]),
-        el('span', { class: 'card__text' }, [
-          el('span', { class: 'card__head' }, [
-            el('span', { class: 'card__title', text: item.title }),
-            item.tag ? el('span', { class: 'card__tag', text: item.tag }) : null,
-          ]),
-          el('span', { class: 'card__sub', text: item.subtitle }),
-          el('span', { class: 'card__summary', text: item.summary }),
-          el('span', { class: 'card__tags', text: `${item.category} \u00b7 ${item.dates}` }),
-        ]),
       ]),
-    ]);
+    ];
   }
 
-  function buildProjects() {
+  /* Projects read as one long article, a section per project with numbered
+     figures, the way a personal site of that era would have written them up.
+     `filter` is a category name, or null for all of them. */
+  function pageProjects(filter) {
     const p = AP.content.get('projects');
+    const items = p.items
+      .filter((it) => !filter || it.category === filter)
+      .slice()
+      .sort((a, b) => (b.featured === true) - (a.featured === true));
 
-    /* The intro has always promised filtering by category or by technology, so
-       here it is. Category is a row of buttons because there are three of them;
-       technology is a text field because there are dozens, and it matches on
-       the tech list and the title rather than on the prose. */
-    const list = el('ul', { class: 'cards' });
-    const status = el('p', { class: 'filter__status', role: 'status' });
+    let figure = 0;
+    const fig = (key, caption) => {
+      figure += 1;
+      return el('figure', { class: 'page__figure' }, [
+        AP.content.image(key),
+        el('figcaption', {}, [el('b', { text: `Figure ${figure}:` }), ` ${caption}`]),
+      ]);
+    };
 
-    let category = 'All';
-    let query = '';
-
-    function apply() {
-      const q = query.trim().toLowerCase();
-      const hits = p.items.filter((item) => {
-        if (category !== 'All' && item.category !== category) return false;
-        if (!q) return true;
-        const hay = `${item.title} ${item.subtitle} ${item.category} ${item.tech.join(' ')}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      /* Featured work first, so the capstone is not buried by whatever order
-         the JSON happens to be in. */
-      hits.sort((a, b) => (b.featured === true) - (a.featured === true));
-
-      list.replaceChildren(...hits.map(projectCard));
-      status.textContent = hits.length
-        ? `Showing ${hits.length} of ${p.items.length}`
-        : 'Nothing matches that filter.';
-    }
-
-    const chipsRow = el('div', { class: 'filter__chips' },
-      ['All', ...p.categories].map((name) =>
-        el('button', {
-          type: 'button',
-          class: `filter__chip${name === 'All' ? ' is-on' : ''}`,
-          onclick: (e) => {
-            category = name;
-            for (const b of chipsRow.children) b.classList.toggle('is-on', b === e.currentTarget);
-            apply();
-          },
-        }, [name])
-      )
-    );
-
-    const techInput = el('input', {
-      type: 'search', class: 'filter__input', autocomplete: 'off',
-      placeholder: 'Filter by technology\u2026',
-      'aria-label': 'Filter projects by technology',
-    });
-    techInput.addEventListener('input', () => { query = techInput.value; apply(); });
-
-    apply();
-
-    return el('article', { class: 'doc doc--wide' }, [
-      el('p', { class: 'doc__kicker', text: p.subheading }),
-      para(p.intro),
-      el('div', { class: 'filter' }, [chipsRow, techInput]),
-      status,
-      list,
-    ]);
-  }
-
-  function buildProject(item) {
-    return el('article', { class: 'doc' }, [
-      el('p', { class: 'doc__kicker', text: `${item.category} · ${item.dates}${item.tag ? ' · ' + item.tag : ''}` }),
-      el('p', { class: 'doc__lede-line', text: item.subtitle }),
-      para(item.what),
-      section('The problem', para(item.problem)),
-      section('Built with', chips(item.tech)),
-      section('What I did', bullets(item.achievements)),
-      item.skills && item.skills.length
-        ? section('What it taught me', chips(item.skills))
-        : null,
-      item.gallery && item.gallery.length
-        ? section('Photos', el('div', { class: 'gallery' },
-            item.gallery.map((k) => AP.content.image(k, { class: 'gallery__img' }))))
-        : null,
-      (() => {
-        const links = [linkOut('View on GitHub', item.links.github), linkOut('Live demo', item.links.demo)]
-          .filter(Boolean);
-        return links.length ? el('p', { class: 'doc__actions' }, links) : null;
-      })(),
-    ]);
-  }
-
-  function buildSkills() {
-    const data = AP.content.get('skills');
-
-    /* The copy calls these drawers, so they open and close like drawers. The
-       first one starts open so the window is never just a stack of closed
-       labels. <details> carries the expand/collapse semantics on its own —
-       keyboard, screen reader and all — so none of it is reimplemented here. */
-    return el('article', { class: 'doc' }, [
-      para(data.intro),
-      el('div', { class: 'drawers' }, data.drawers.map((d, i) =>
-        el('details', { class: 'drawer', open: i === 0 }, [
-          el('summary', { class: 'drawer__label' }, [
-            el('span', { class: 'drawer__name', text: d.label }),
-            el('span', { class: 'drawer__count', text: String(d.items.length) }),
+    return [
+      h1(filter ? `Projects — ${filter}` : 'Projects'),
+      filter ? null : para(p.intro),
+      ...items.flatMap((it) => {
+        const links = [linkOut('GitHub', it.links.github), linkOut('Live demo', it.links.demo)].filter(Boolean);
+        return [
+          el('section', { class: 'proj', dataset: { project: it.id } }, [
+            h2(it.title),
+            el('p', { class: 'proj__meta', text: [it.subtitle, it.category, it.dates, it.tag].filter(Boolean).join(' · ') }),
+            fig(it.thumb, `${it.title} — ${it.subtitle}`),
+            para(it.what),
+            h3('The problem'),
+            para(it.problem),
+            h3('What I did'),
+            bullets(it.achievements),
+            el('p', {}, [el('b', { text: 'Built with: ' }), it.tech.join(', ')]),
+            it.skills && it.skills.length
+              ? el('p', {}, [el('b', { text: 'What it taught me: ' }), it.skills.join(', ')])
+              : null,
+            ...(it.gallery || []).map((k, i) => fig(k, `${it.title}, photo ${i + 1}`)),
+            links.length
+              ? el('ul', { class: 'page__list' }, links.map((a) => el('li', {}, [a])))
+              : null,
           ]),
-          el('div', { class: 'drawer__body' }, [chips(d.items)]),
-        ])
-      )),
-    ]);
+        ];
+      }),
+    ];
   }
 
-  function buildContact() {
+  function pageSkills() {
+    const data = AP.content.get('skills');
+    return [
+      h1('Skills'),
+      para(data.intro),
+      ...data.drawers.flatMap((d) => [
+        h2(d.label),
+        el('ul', { class: 'page__list page__list--cols' }, d.items.map((t) => el('li', { text: t }))),
+      ]),
+    ];
+  }
+
+  function pageMusic() {
+    const m = AP.content.get('music');
+    const links = [
+      linkOut('Spotify', m.links.spotify),
+      linkOut('Apple Music', m.links.appleMusic),
+      linkOut('Last.fm', m.links.lastfm),
+    ].filter(Boolean);
+
+    return [
+      h1('Music'),
+      para(m.intro),
+      h2('While I work'),
+      para(m.whileWorking),
+      h2('On repeat'),
+      bullets(m.genres),
+      h2('Artists'),
+      el('ul', { class: 'page__list' }, m.artists.map((a) =>
+        el('li', {}, [el('b', { text: a.name }), ` — ${a.note}`])
+      )),
+      links.length ? el('ul', { class: 'page__list' }, links.map((a) => el('li', {}, [a]))) : null,
+      m.note ? el('p', { class: 'page__note', text: m.note }) : null,
+    ];
+  }
+
+  function pageContact() {
     const c = AP.content.get('contact');
     const site = AP.content.get('site');
     const enabled = c.form.enabled && !String(c.form.endpoint).startsWith('PLACEHOLDER_');
 
-    /* Copying an address is the thing people actually want from a contact page,
-       and it is two clicks otherwise. Falls back to selecting the text if the
-       clipboard is unavailable, which it is on an insecure origin. */
-    const copy = el('button', { type: 'button', class: 'btn-link', text: 'Copy address' });
+    const address = el('p', { class: 'contact__address', text: site.email });
+
+    /* Copying the address is what people come here to do. The clipboard API
+       throws on an insecure origin, so the fallback selects the text instead
+       of failing silently. */
+    const copy = el('button', { type: 'button', class: 'btn', text: 'Copy address' });
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(site.email);
         copy.textContent = 'Copied';
       } catch (_) {
-        copy.textContent = 'Press \u2318C to copy';
+        copy.textContent = 'Press ⌘C to copy';
         const r = document.createRange();
-        r.selectNodeContents(copy.closest('.doc').querySelector('.contact__address'));
+        r.selectNodeContents(address);
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(r);
@@ -276,16 +224,18 @@
       setTimeout(() => { copy.textContent = 'Copy address'; }, 2200);
     });
 
-    return el('article', { class: 'doc' }, [
+    return [
+      h1('Contact'),
       para(c.intro),
-      el('p', { class: 'contact__address', text: site.email }),
-      el('p', { class: 'doc__actions' }, [
-        el('a', { class: 'btn-link', href: `mailto:${site.email}`, text: 'Email me' }),
+      address,
+      el('p', { class: 'page__actions' }, [
+        el('a', { class: 'btn', href: `mailto:${site.email}`, text: 'Email me' }),
         copy,
-        linkOut('GitHub', site.github),
-        linkOut('LinkedIn', site.linkedin),
       ]),
-      section('Availability', para(c.availability)),
+      el('ul', { class: 'page__list' }, [linkOut('GitHub', site.github), linkOut('LinkedIn', site.linkedin)]
+        .filter(Boolean).map((a) => el('li', {}, [a]))),
+      h2('Availability'),
+      para(c.availability),
       enabled
         ? el('form', { class: 'form', method: 'POST', action: c.form.endpoint }, [
             el('label', { class: 'form__row' }, [
@@ -296,225 +246,274 @@
               el('span', { text: 'Message' }),
               el('textarea', { name: 'message', rows: '5', required: true }),
             ]),
-            el('button', { type: 'submit', class: 'btn-link', text: 'Send' }),
+            el('button', { type: 'submit', class: 'btn', text: 'Send' }),
           ])
-        : el('p', { class: 'doc__note', text: c.form.note }),
-    ]);
+        : el('p', { class: 'page__note', text: c.form.note }),
+    ];
   }
 
-  /* --- Search --------------------------------------------------------------
-     The index is built from the content JSON when the window opens rather than
-     kept in a file of its own, so it can never fall out of step with what the
-     windows actually show. Everything searchable already exists; this only
-     flattens it. */
+  function pageResume() {
+    const site = AP.content.get('site');
+    return [
+      h1('Resume'),
+      el('p', { class: 'page__actions' }, [
+        el('a', { class: 'btn', href: site.resume, target: '_blank', rel: 'noopener', text: 'Open in a new tab' }),
+        el('a', { class: 'btn', href: site.resume, download: '', text: 'Download' }),
+      ]),
+      /* <object> renders the PDF inline where it can and falls back to what is
+         nested inside it where it cannot — including while the file does not
+         exist yet. */
+      el('object', { class: 'resume__viewer', data: site.resume, type: 'application/pdf', 'aria-label': 'Resume' }, [
+        el('p', { class: 'page__note', text: `The resume PDF has not been added yet. Drop it in at ${site.resume} and it appears here.` }),
+      ]),
+    ];
+  }
+
+  /* The search index is built from the content JSON when the page opens, not
+     kept in a file of its own, so it cannot drift from what the pages show. */
   function buildIndex() {
     const out = [];
-    const add = (title, detail, where, open) => out.push({
-      title, detail, where, open,
-      hay: `${title} ${detail} ${where}`.toLowerCase(),
+    const add = (title, detail, where, route) => out.push({
+      title, detail, where, route, hay: `${title} ${detail} ${where}`.toLowerCase(),
     });
 
     for (const it of AP.content.get('projects').items) {
-      add(it.title, `${it.subtitle} \u2014 ${it.summary}`, 'Projects', () => openProject(it.id));
-      for (const t of it.tech) add(t, `Used in ${it.title}`, 'Projects', () => openProject(it.id));
+      add(it.title, `${it.subtitle} — ${it.summary}`, 'Projects', `projects/${it.id}`);
+      for (const t of it.tech) add(t, `Used in ${it.title}`, 'Projects', `projects/${it.id}`);
     }
     for (const d of AP.content.get('skills').drawers) {
-      for (const item of d.items) add(item, d.label, 'Skills', () => AP.windows.open('skills'));
+      for (const item of d.items) add(item, d.label, 'Skills', 'skills');
     }
     for (const r of AP.content.get('experience').roles) {
-      add(r.title, `${r.company} \u00b7 ${r.start} \u2013 ${r.end}`, 'Experience',
-          () => AP.windows.open('experience'));
+      add(r.title, `${r.company} · ${r.start} – ${r.end}`, 'Experience', 'experience');
     }
-
     const about = AP.content.get('about');
-    add(about.education.credential, about.education.school, 'About Me', () => AP.windows.open('about'));
-    for (const c of about.certifications) add(c.name, c.detail, 'About Me', () => AP.windows.open('about'));
-    for (const l of about.languages) add(l.name, l.level, 'About Me', () => AP.windows.open('about'));
+    add(about.education.credential, about.education.school, 'About', 'about');
+    for (const c of about.certifications) add(c.name, c.detail, 'About', 'about');
+    for (const l of about.languages) add(l.name, l.level, 'About', 'about');
 
     const site = AP.content.get('site');
-    add('Email', site.email, 'Contact', () => AP.windows.open('contact'));
-    add('Resume', 'The one-page PDF', 'Resume', () => AP.windows.open('resume'));
+    add('Email', site.email, 'Contact', 'contact');
+    add('Resume', 'The one-page PDF', 'Resume', 'resume');
     return out;
   }
 
-  function buildSearch() {
+  function pageSearch(nav, interactive) {
     const index = buildIndex();
-    const results = el('div', { class: 'search__results' });
-    const status = el('p', { class: 'search__status', role: 'status' });
+    const results = el('ul', { class: 'search__results' });
+    const status = el('p', { class: 'page__note', role: 'status' });
     const input = el('input', {
       type: 'search', class: 'search__input', autocomplete: 'off',
-      placeholder: 'Search projects, skills, experience\u2026',
+      placeholder: 'Search projects, skills, experience…',
       'aria-label': 'Search the portfolio',
     });
 
     function render(q) {
-      const query = q.trim().toLowerCase();
-      if (!query) {
+      const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) {
         results.replaceChildren();
         status.textContent = `${index.length} things to search. Start typing.`;
         return;
       }
-      /* Every word must appear somewhere in the entry, so a second word
-         narrows the result rather than widening it the way OR would. */
-      const words = query.split(/\s+/);
-      const hits = index.filter((e) => words.every((wd) => e.hay.includes(wd))).slice(0, 40);
-
+      /* Every word must appear in an entry, so a second word narrows. */
+      const hits = index.filter((e) => words.every((w) => e.hay.includes(w))).slice(0, 40);
       status.textContent = hits.length
         ? `${hits.length} result${hits.length === 1 ? '' : 's'}`
-        : `Nothing matches \u201c${q.trim()}\u201d.`;
-
-      results.replaceChildren(...hits.map((e) =>
-        el('button', { type: 'button', class: 'search__hit', onclick: e.open }, [
-          el('span', { class: 'search__hit-title', text: e.title }),
-          el('span', { class: 'search__hit-detail', text: e.detail }),
-          el('span', { class: 'search__hit-where', text: e.where }),
-        ])
-      ));
+        : `Nothing matches “${q.trim()}”.`;
+      results.replaceChildren(...hits.map((e) => el('li', {}, [
+        navLink(e.route, e.title, nav),
+        el('span', { class: 'search__where', text: ` — ${e.where}` }),
+        el('br'),
+        el('span', { class: 'search__detail', text: e.detail }),
+      ])));
     }
 
     input.addEventListener('input', () => render(input.value));
     render('');
-    /* A search window that needs a click before you can type is just a box. */
-    requestAnimationFrame(() => input.focus({ preventScroll: true }));
+    if (interactive) requestAnimationFrame(() => input.focus({ preventScroll: true }));
 
-    return el('div', { class: 'search' }, [
-      el('div', { class: 'search__bar' }, [
-        el('span', { class: 'search__icon', 'aria-hidden': 'true', text: ICON.search }),
-        input,
-      ]),
-      status,
-      results,
-    ]);
+    return [h1('Search'), input, status, results];
   }
 
-  function buildMusic() {
-    const m = AP.content.get('music');
-    const links = [
-      linkOut('Spotify', m.links.spotify),
-      linkOut('Apple Music', m.links.appleMusic),
-      linkOut('Last.fm', m.links.lastfm),
-    ].filter(Boolean);
+  /* --- Routes --------------------------------------------------------------
+     A route is the part of the address after '#/': 'about', 'projects',
+     'projects/embedded' (a category) or 'projects/impactiq' (one project,
+     shown in the full list and scrolled to). */
 
-    return el('article', { class: 'doc' }, [
-      para(m.intro),
-      section('While I work', para(m.whileWorking)),
-      section('On repeat', chips(m.genres)),
-      section('Artists',
-        el('ul', { class: 'doc__list' }, m.artists.map((a) =>
-          el('li', {}, [el('b', { text: a.name }), ` \u2014 ${a.note}`])
-        ))
-      ),
-      links.length ? el('p', { class: 'doc__actions' }, links) : null,
-      m.note ? el('p', { class: 'doc__note', text: m.note }) : null,
-    ]);
+  function categories() {
+    return AP.content.get('projects').categories;
   }
 
-  function buildResume() {
-    const site = AP.content.get('site');
-
-    /* <object> shows the PDF inline where the browser can render one, and falls
-       back to whatever is inside it where it cannot — including when the file
-       has not been supplied yet, which is the case today. No feature detection
-       and no broken frame either way. */
-    const viewer = el('object', {
-      class: 'resume__viewer', data: site.resume, type: 'application/pdf',
-      'aria-label': 'Resume',
-    }, [
-      el('p', { class: 'doc__note', text: 'The resume PDF has not been added to the project yet. Drop it in at ' + site.resume + ' and it appears here.' }),
-    ]);
-
-    return el('div', { class: 'resume' }, [
-      el('p', { class: 'doc__actions' }, [
-        el('a', { class: 'btn-link', href: site.resume, target: '_blank', rel: 'noopener', text: 'Open in a new tab' }),
-        el('a', { class: 'btn-link', href: site.resume, download: '', text: 'Download' }),
-      ]),
-      viewer,
-    ]);
+  function resolve(route) {
+    const parts = String(route || '').replace(/^#?\/?/, '').split('/').filter(Boolean);
+    const head = parts[0] || 'home';
+    if (head === 'projects' && parts[1]) {
+      const cat = categories().find((c) => slug(c) === parts[1]);
+      if (cat) return { page: 'projects', category: cat, route: `projects/${slug(cat)}` };
+      const item = AP.content.get('projects').items.find((it) => it.id === parts[1]);
+      if (item) return { page: 'projects', project: item.id, route: `projects/${item.id}` };
+      return { page: 'projects', route: 'projects' };
+    }
+    if (PAGES[head]) return { page: head, route: head };
+    return null;
   }
 
-  /* --- Registry ----------------------------------------------------------- */
-
-  const REGISTRY = {
-    home:       { title: 'Welcome',    icon: ICON.home,       w: 760, h: 410, center: true, build: buildHome },
-    about:      { title: 'About Me',   icon: ICON.about,      w: 680, h: 520, build: buildAbout },
-    experience: { title: 'Experience', icon: ICON.experience, w: 640, h: 480, build: buildExperience },
-    projects:   { title: 'Projects',   icon: ICON.projects,   w: 780, h: 580, build: buildProjects },
-    skills:     { title: 'Skills',     icon: ICON.skills,     w: 600, h: 480, build: buildSkills },
-    contact:    { title: 'Contact',    icon: ICON.contact,    w: 560, h: 460, build: buildContact },
-    resume:     { title: 'Resume',     icon: ICON.resume,     w: 620, h: 560, build: buildResume },
-    search:     { title: 'Search',     icon: ICON.search,     w: 580, h: 500, build: buildSearch },
-    music:      { title: 'Music',      icon: ICON.music,      w: 560, h: 500, build: buildMusic },
+  const PAGES = {
+    home: { label: 'Home' },
+    about: { label: 'About' },
+    experience: { label: 'Experience' },
+    projects: { label: 'Projects' },
+    skills: { label: 'Skills' },
+    music: { label: 'Music' },
+    contact: { label: 'Contact' },
+    resume: { label: 'Resume' },
+    search: { label: 'Search' },
   };
 
-  /* Project detail windows are registered on demand — one per project, so each
-     can be open, focused and closed independently like any other window. */
-  function openProject(id) {
-    const key = `project:${id}`;
-    if (!REGISTRY[key]) {
-      const item = AP.content.get('projects').items.find((p) => p.id === id);
-      if (!item) return;
-      REGISTRY[key] = {
-        title: item.title, icon: ICON.project, w: 700, h: 560,
-        build: () => buildProject(item),
-      };
+  /* Hotspots and the Start menu name pages by these same ids, so anything
+     that is not a page lands on the home page rather than on nothing. */
+  const routeFor = (target) => (target && resolve(target) ? resolve(target).route : 'home');
+
+  /* --- The portfolio window ------------------------------------------------ */
+
+  function createPortfolio(initialRoute, { interactive }) {
+    const site = AP.content.get('site');
+
+    const main = el('main', { class: 'show__main', tabindex: '-1' });
+    const navList = el('ul', { class: 'show__nav' });
+    const links = new Map();   /* route -> <a> */
+
+    function go(route) {
+      const r = resolve(route) || resolve('home');
+      const nav = (next) => go(next);
+
+      let nodes;
+      if (r.page === 'home') nodes = pageHome(nav);
+      else if (r.page === 'about') nodes = pageAbout();
+      else if (r.page === 'experience') nodes = pageExperience();
+      else if (r.page === 'projects') nodes = pageProjects(r.category || null);
+      else if (r.page === 'skills') nodes = pageSkills();
+      else if (r.page === 'music') nodes = pageMusic();
+      else if (r.page === 'contact') nodes = pageContact();
+      else if (r.page === 'resume') nodes = pageResume();
+      else nodes = pageSearch(nav, interactive);
+
+      main.replaceChildren(el('article', { class: `page page--${r.page}` }, nodes.filter(Boolean)));
+
+      /* The current page is marked in the list, and so is its parent when a
+         project category is showing. */
+      for (const [key, a] of links) {
+        const current = key === r.route || (key === 'projects' && r.page === 'projects');
+        a.classList.toggle('is-current', current);
+        if (key === r.route) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+
+      /* Scroll the column, never the page: scrollIntoView would also scroll
+         the scene's overflow-hidden ancestors and knock the desk out of frame. */
+      main.scrollTop = 0;
+      if (r.project) {
+        const target = main.querySelector(`[data-project="${r.project}"]`);
+        if (target) main.scrollTop = target.offsetTop - 12;
+      }
+
+      if (interactive) {
+        const hash = `#/${r.route}`;
+        if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+      }
     }
-    AP.windows.open(key);
-  }
 
-  /* Deep links. '#/projects/impactiq' opens that project straight away, which
-     is the point of the whole thing — a single project can be linked in an
-     application without saying "then click through to it". The hash is
-     rewritten as windows open, so whatever is on screen can be copied straight
-     out of the address bar. */
-  function openPath(path) {
-    const parts = String(path || '').replace(/^#?\/?/, '').split('/').filter(Boolean);
-    if (!parts.length) return false;
-    if (parts[0] === 'projects' && parts[1]) { openProject(parts[1]); return true; }
-    if (REGISTRY[parts[0]]) { AP.windows.open(parts[0]); return true; }
-    return false;
-  }
+    function item(route, label, sub = false) {
+      const a = el('a', {
+        href: `#/${route}`,
+        class: `show__link${sub ? ' show__link--sub' : ''}`,
+        text: label,
+        tabindex: interactive ? null : '-1',
+        onclick: (e) => { e.preventDefault(); go(route); },
+      });
+      links.set(route, a);
+      return a;
+    }
 
-  function pathOf(id) {
-    return id.startsWith('project:') ? `#/projects/${id.slice(8)}` : `#/${id}`;
-  }
+    for (const [id, page] of Object.entries(PAGES)) {
+      const li = el('li', {}, [item(id, page.label)]);
+      if (id === 'projects') {
+        li.append(el('ul', { class: 'show__subnav' },
+          categories().map((c) => el('li', {}, [item(`projects/${slug(c)}`, c, true)]))));
+      }
+      navList.append(li);
+    }
 
-  const DESKTOP_ICONS = ['about', 'experience', 'projects', 'skills', 'music', 'contact', 'resume', 'search'];
+    const node = el('div', { class: 'show' }, [
+      el('aside', { class: 'show__side' }, [
+        el('p', { class: 'show__name', text: site.name }),
+        el('p', { class: 'show__tag', text: 'Portfolio' }),
+        el('nav', { 'aria-label': 'Pages' }, [navList]),
+      ]),
+      main,
+      el('p', { class: 'show__status', text: site.copyright }),
+    ]);
+
+    go(initialRoute);
+    return { node, go };
+  }
 
   /* --- Shell -------------------------------------------------------------- */
 
-  function clockText() {
-    return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const WINDOW_ID = 'portfolio';
+  let portfolio = null;
+
+  function windowSpec() {
+    const site = AP.content.get('site');
+    return {
+      title: `${site.name} — Portfolio`,
+      icon: '▣',
+      w: 820, h: 540, center: true,
+      build: () => portfolio.node,
+    };
   }
+
+  /* Open the portfolio at a page. If the window was closed it is rebuilt and
+     maximised again; if it is open or minimised it is brought forward. */
+  function navigate(route) {
+    if (!AP.windows.isOpen(WINDOW_ID)) {
+      portfolio = createPortfolio(route, { interactive: true });
+      AP.windows.open(WINDOW_ID);
+      AP.windows.toggleMax(WINDOW_ID);
+    } else {
+      AP.windows.focus(WINDOW_ID);
+      portfolio.go(route);
+    }
+  }
+
+  const DESKTOP_ICONS = [
+    { route: 'home', label: 'My Portfolio', glyph: '▣' },
+    { route: 'projects', label: 'Projects', glyph: '▦' },
+    { route: 'resume', label: 'Resume', glyph: '▤' },
+    { route: 'contact', label: 'Contact', glyph: '✉' },
+  ];
 
   function buildShell({ interactive }) {
     const site = AP.content.get('site');
+    const tab = interactive ? null : '-1';
 
-    const icons = el('ul', { class: 'os-icons' }, DESKTOP_ICONS.map((id) => {
-      const spec = REGISTRY[id];
-      return el('li', {}, [
-        el('button', {
-          type: 'button', class: 'os-icon',
-          onclick: interactive ? () => AP.windows.open(id) : null,
-          tabindex: interactive ? null : '-1',
-        }, [
-          el('span', { class: 'os-icon__glyph', 'aria-hidden': 'true', text: spec.icon }),
-          el('span', { class: 'os-icon__label', text: spec.title }),
-        ]),
-      ]);
-    }));
+    const icons = el('ul', { class: 'os-icons' }, DESKTOP_ICONS.map((ic) => el('li', {}, [
+      el('button', {
+        type: 'button', class: 'os-icon', tabindex: tab,
+        onclick: interactive ? () => navigate(ic.route) : null,
+      }, [
+        el('span', { class: 'os-icon__glyph', 'aria-hidden': 'true', text: ic.glyph }),
+        el('span', { class: 'os-icon__label', text: ic.label }),
+      ]),
+    ])));
 
     const surface = el('div', { class: 'os-windows' });
     const taskList = el('div', { class: 'os-tasks' });
-    const clock = el('span', { class: 'os-clock', text: clockText() });
-
     const crt = el('div', { class: 'os-crt', 'aria-hidden': 'true' });
 
-    /* The Start menu. Until now START opened the Welcome window, which is not
-       what a Start button does anywhere. It also carries the only signposted
-       way back out to the desk — clicking the photograph works and so does
-       Escape, but neither announces itself. */
-    const MENU = ['home', 'about', 'experience', 'projects', 'skills', 'music', 'contact', 'resume', 'search'];
-
+    /* The Start menu lists the pages and carries the one signposted way back
+       out to the desk — clicking the photo and Escape both work, but neither
+       announces itself. */
     function closeMenu() {
       menu.hidden = true;
       startBtn.setAttribute('aria-expanded', 'false');
@@ -527,40 +526,31 @@
     }
 
     const menu = el('div', { class: 'os-menu', hidden: true }, [
-      el('div', { class: 'os-menu__rail', 'aria-hidden': 'true' }, [
-        el('span', { text: site.shortTitle }),
-      ]),
+      el('div', { class: 'os-menu__rail', 'aria-hidden': 'true' }, [el('span', { text: site.name })]),
       el('ul', { class: 'os-menu__list' }, [
-        ...MENU.map((id) => el('li', {}, [
+        ...Object.entries(PAGES).map(([id, page]) => el('li', {}, [
           el('button', {
             type: 'button', class: 'os-menu__item',
-            onclick: () => { closeMenu(); AP.windows.open(id); },
-          }, [
-            el('span', { class: 'os-menu__glyph', 'aria-hidden': 'true', text: REGISTRY[id].icon }),
-            REGISTRY[id].title,
-          ]),
+            onclick: () => { closeMenu(); navigate(id); },
+          }, [page.label]),
         ])),
         el('li', { class: 'os-menu__sep', role: 'separator' }),
         el('li', {}, [
           el('button', {
             type: 'button', class: 'os-menu__item',
             onclick: () => { closeMenu(); if (AP.scene && AP.scene.pullOut) AP.scene.pullOut(); },
-          }, [
-            el('span', { class: 'os-menu__glyph', 'aria-hidden': 'true', text: '\u2190' }),
-            'Back to the desk',
-          ]),
+          }, ['← Back to the desk']),
         ]),
       ]),
     ]);
 
     const startBtn = el('button', {
-      type: 'button', class: 'os-start',
+      type: 'button', class: 'os-start', tabindex: tab,
       'aria-haspopup': 'true', 'aria-expanded': 'false',
       onclick: interactive ? (e) => { e.stopPropagation(); toggleMenu(); } : null,
-      tabindex: interactive ? null : '-1',
     }, [
-      el('span', { class: 'os-start__glyph', 'aria-hidden': 'true', text: '◩' }),
-      'START',
+      el('span', { class: 'os-start__glyph', 'aria-hidden': 'true', text: '■' }),
+      'Start',
     ]);
 
     const taskbar = el('div', { class: 'os-taskbar' }, [
@@ -569,16 +559,14 @@
       el('div', { class: 'os-tray' }, [
         el('button', {
           type: 'button', class: 'os-tray__btn', title: 'Toggle CRT effect',
-          'aria-label': 'Toggle CRT effect',
+          'aria-label': 'Toggle CRT effect', tabindex: tab,
           onclick: interactive ? (e) => {
             const shell = e.target.closest('.os-shell');
-            const on = shell.classList.toggle('crt-off');
-            e.currentTarget.setAttribute('aria-pressed', String(!on));
-            AP.util.local.set('ap.crt', !on);
+            const off = shell.classList.toggle('crt-off');
+            e.currentTarget.setAttribute('aria-pressed', String(!off));
+            AP.util.local.set('ap.crt', !off);
           } : null,
-          tabindex: interactive ? null : '-1',
         }, ['CRT']),
-        clock,
       ]),
     ]);
 
@@ -587,7 +575,6 @@
       taskbar,
     ]);
 
-    /* Anywhere else on the desktop dismisses the menu, as it should. */
     if (interactive) {
       shell.addEventListener('click', (e) => {
         if (!menu.hidden && !e.target.closest('.os-menu') && !e.target.closest('.os-start')) closeMenu();
@@ -595,26 +582,20 @@
       shell.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); closeMenu(); startBtn.focus(); }
       });
+      if (AP.util.local.get('ap.crt', true) === false) shell.classList.add('crt-off');
     }
 
-    if (interactive && AP.util.local.get('ap.crt', true) === false) {
-      shell.classList.add('crt-off');
-    }
-
-    return { shell, surface, taskList, clock };
+    return { shell, surface, taskList };
   }
 
   /* --- The preview on the monitor ----------------------------------------- */
 
-  /* A window built without the manager: no dragging, no taskbar entry, no
-     focus tracking. The preview only has to look right. */
-  function staticWindow(spec) {
-    /* Placed in percentages, not pixels: the preview's virtual canvas grows and
-       shrinks with the monitor's shape, and a pixel rect would drift off it. */
-    return el('section', {
-      class: 'win is-active',
-      dataset: { state: 'open' },
-    }, [
+  /* The portfolio window as it looks maximised, built without the manager.
+     It only has to look right from across the room. */
+  function staticWindow() {
+    const spec = windowSpec();
+    const still = createPortfolio('home', { interactive: false });
+    return el('section', { class: 'win is-active', dataset: { state: 'max' } }, [
       el('div', { class: 'win__bar' }, [
         el('span', { class: 'win__icon', 'aria-hidden': 'true', text: spec.icon }),
         el('span', { class: 'win__title', text: spec.title }),
@@ -622,71 +603,48 @@
           el('span', { class: 'win__btn', 'aria-hidden': 'true', text: g })
         )),
       ]),
-      el('div', { class: 'win__body' }, [spec.build()]),
+      el('div', { class: 'win__body' }, [still.node]),
     ]);
   }
 
-  /* The preview is laid out at a fixed virtual WIDTH and scaled uniformly to
-     whatever box it lands in. Its virtual HEIGHT is then whatever fills that
-     box — the shell is a 1fr desktop over an auto taskbar, so extra height is
-     simply more desktop. Scaling uniformly and letting the height float keeps
-     the chrome undistorted at any monitor shape; fixing both dimensions would
-     stretch it. */
+  /* Laid out at a fixed virtual WIDTH and scaled uniformly into the screen;
+     the height floats, so the chrome is never stretched whatever shape the
+     monitor is. */
   const PREVIEW_W = 1040;
 
   function buildPreview() {
-    /* Built interactive from the start but held inert, so entering is a matter
-       of letting the clicks through rather than throwing this away and
-       rendering a second copy somewhere else. There is only ever one desktop. */
-    const { shell, surface, taskList, clock } = buildShell({ interactive: true });
-    surface.append(staticWindow(REGISTRY.home));
+    const { shell, surface, taskList } = buildShell({ interactive: true });
+    surface.append(staticWindow());
 
     const inner = el('div', { class: 'os-preview__inner', style: `width:${PREVIEW_W}px;` }, [shell]);
     const frame = el('div', { class: 'os-preview' }, [inner]);
 
-    /* inert keeps the desktop out of the tab order and away from the
-       accessibility tree while it is only scenery on the far side of the room.
-       Entering lifts it. */
+    /* Inert while it is scenery on the far side of the room. */
     frame.inert = true;
     frame.setAttribute('aria-hidden', 'true');
 
-    /* Wake the desktop where it stands. The placeholder window is swapped for
-       a real managed one, so it can be dragged, minimised and closed. */
     function activate(target = null) {
       frame.inert = false;
       frame.removeAttribute('aria-hidden');
 
       surface.replaceChildren();
-      AP.windows.init({
-        surface, taskList, registry: REGISTRY,
-        onOpen: (id) => {
-          const next = pathOf(id);
-          if (window.location.hash !== next) window.history.replaceState(null, '', next);
-        },
-      });
-
-      if (clockTimer) clearInterval(clockTimer);
-      clockTimer = setInterval(() => { clock.textContent = clockText(); }, 15000);
+      AP.windows.init({ surface, taskList, registry: { [WINDOW_ID]: windowSpec() } });
 
       /* A deep link in the address bar wins over whatever the hotspot asked for. */
-      if (!openPath(window.location.hash)) {
-        AP.windows.open(target && REGISTRY[target] ? target : 'home');
-      }
+      const fromHash = resolve(window.location.hash);
+      navigate(fromHash ? fromHash.route : routeFor(target));
     }
 
-    /* Put it back to sleep when the camera pulls out, so what is left on the
-       glass is the same still frame the visitor first saw. */
     function deactivate() {
       frame.inert = true;
       frame.setAttribute('aria-hidden', 'true');
-      if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
       AP.windows.closeAll();
-      surface.replaceChildren(staticWindow(REGISTRY.home));
+      portfolio = null;
+      surface.replaceChildren(staticWindow());
+      /* Back at the desk, the address should not claim a page is open. */
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
 
-    /* offsetWidth/Height, not getBoundingClientRect: the frame sits inside a
-       skewed parent on the monitor, and a bounding rect would report the
-       skewed box and scale the desktop wrong. */
     const fit = () => {
       const w = frame.offsetWidth;
       const h = frame.offsetHeight;
@@ -699,5 +657,5 @@
     return { frame, fit, activate, deactivate };
   }
 
-  AP.os = { buildPreview, openProject, openPath, REGISTRY };
+  AP.os = { buildPreview, navigate, resolve };
 })(window.AP);

@@ -468,3 +468,48 @@ opens that project, because someone following a link from a job application
 wants the work, not the intro. The hash is rewritten with `replaceState` as
 windows open, so the address bar always describes what is on screen without
 filling the back button with history.
+
+---
+
+## The third desk photo, and a monochrome desktop
+
+**The photo is landscape now, which retires the whole framing saga.**
+736 × 450 fills a widescreen window losing only a thin strip of wall and floor,
+so cover works with every hotspot in shot and no compromise to document. It is
+served as a 92 KB JPEG made from the supplied PNG, not the PNG itself: a quarter
+of the weight, and no space in the filename to trip up a URL.
+
+**The screen is the lit area, and the panel's black border is left showing.**
+Found by walking inward across the bezel and the thin black border to the first
+lit pixel, taking the most common result across each whole edge. The bottom edge
+needed its own pass: the lower bezel is in shadow and a naive scan from outside
+read the shadow as the border. Real panels have a black border; covering it
+made the desktop look pasted on.
+
+**One maximised window instead of a desktop of floating ones.**
+Asked for, after the Henry Heffernan reference: a sidebar with the name and the
+page list, long-form serif pages beside it, a status bar, and the window
+maximised on arrival. The window manager stays, so it still minimises, restores,
+closes and drags like a desktop window; pages change inside it rather than each
+opening a window of its own. Deep links, the Start menu, the desktop icons and
+the hotspots all go through one `navigate(route)`.
+
+**Projects are a long article with numbered figures, not cards and filters.**
+That is how the reference writes its work up, and it reads better than a grid
+when the projects need paragraphs. The filter row became the category sub-list
+under Projects in the sidebar.
+
+**No colour at all.** Asked for white, not blue-and-white. Emphasis is weight,
+underline and inversion — black fill, white text — which is how a one-bit
+screen would have had to do it. The hotspot markers on the photo went white to
+match, and the lamp glow was turned down to a third because the photo was
+wanted darker, not brightened back up.
+
+**No clock, for now.** The taskbar clock is gone and the manifest has no `clock`
+block, so nothing is drawn over the flip clock in the photo. The overlay code is
+still there, switched off, because it is one manifest entry to bring back.
+
+**The sidebar is spaced for this monitor, not for a generic one.**
+This panel is wide and short, and the first pass ran Contact, Resume and Search
+off the bottom. The name went onto one line and the list tightened until all of
+it fits.

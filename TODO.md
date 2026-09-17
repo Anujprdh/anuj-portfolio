@@ -4,31 +4,9 @@ Not in scope for the six phases; noted while building so they aren't lost.
 
 ## Awaiting your sign-off
 
-**Hotspot map for the new desk photo** — now built and live, but these were my
-choices, not yours. Each one is a `target` field in `content/images.json` →
-`hotspots.items`, so changing any of them is a one-word edit:
-
-| Object in the photo | Opens | Why |
-|---|---|---|
-| **Monitor** | Enters the desktop | The main path. Visually dominant, as specified. |
-| Green 2022 calendar on the wall | Projects | Your pick. |
-| Pens on the riser | Experience | Your pick. |
-| AirPods-and-phone tray | Contact | Your pick — the things you'd actually reach for to answer someone. |
-| Keyboard | *nothing* — below the crop | Was Search. Filling the frame crops the bottom of the desk away; Search is on the desktop instead. |
-| Headphones on the pegboard | Music | Your pick. |
-| Desk calendar, right | Resume | Freed up when Experience moved to the pens. The only printed thing left on the desk. |
-| Glass, bottom right | About | "Sit down with a drink and read about me." |
-| Mouse | *nothing* — below the crop | Measured and sitting in the manifest, ready if the framing ever changes. |
-
-**A wider version of the photo would be the single biggest improvement.** It is
-736 × 785 — taller than it is wide — so filling a widescreen window crops the
-bottom of the desk away, which is where the keyboard and mouse went. An AI
-"uncrop"/"outpaint" pass that extends the same picture sideways to roughly 16:9
-would let it fill the frame with nothing lost, bring both back, and be close to
-a straight file swap. It is also still only 736px wide, so it is being blown up
-about 2x either way.
-
-Say the word if you'd rather move any of these.
+**Photo credit.** The page still says "Photograph sourced from Pinterest." — that
+was true of the previous photo. If this one is yours, delete `credit` from the
+`desk` entry in `content/images.json` and the line disappears.
 
 ## Content
 - **`content/music.json` is entirely placeholders.** Every string in it says so
@@ -39,9 +17,8 @@ Say the word if you'd rather move any of these.
 - A short "what I'd do differently" line per project. Reads as senior.
 
 ## Features
-- Window resizing by the bottom-right corner. Dragging, focus, minimise and
-  maximise are done; resize is the one classic behaviour still missing.
-- Remember which windows were open between visits, in `localStorage`.
+- Bring back a live clock — the taskbar one, or drawn over the flip clock in
+  the photo. Both are one change; they were switched off on request.
 - If the waving GIF works, a second idle GIF that fires after 30s of no input.
 - A wallpaper pattern or logo on the desktop, the way every machine of that era
   had one. Plain teal is honest but a little bare.
@@ -55,8 +32,7 @@ Say the word if you'd rather move any of these.
 - Generate the boot device list from `skills.json` so the two can't drift.
 - A tiny `check-assets.html` page that lists every manifest key and whether the
   file exists — faster than hunting the console.
-- Responsive images (`srcset`) for the workbench photo: a 1200px version for
-  laptops would halve the load on the majority of visitors.
+- Responsive images (`srcset`) for the desk photo, once a larger version exists.
 - Self-host the two fonts. Removes two DNS lookups and the Google dependency,
   and makes the site work offline.
 - A GitHub Action that fails the build if any `PLACEHOLDER_` string survives

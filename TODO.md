@@ -17,8 +17,8 @@ was true of the previous photo. If this one is yours, delete `credit` from the
 - A short "what I'd do differently" line per project. Reads as senior.
 
 ## Features
-- Bring back a live clock — the taskbar one, or drawn over the flip clock in
-  the photo. Both are one change; they were switched off on request.
+- Draw the live time over the flip clock in the new photo. The overlay exists;
+  it needs a `clock` block in `content/images.json` measured off that clock.
 - If the waving GIF works, a second idle GIF that fires after 30s of no input.
 - A wallpaper pattern or logo on the desktop, the way every machine of that era
   had one. Plain teal is honest but a little bare.

@@ -104,9 +104,8 @@ windows, so whatever is on screen can be copied out of the address bar and sent.
 
 | Link | Lands on |
 |---|---|
-| `#/about`, `#/skills`, `#/contact`, … | that page |
-| `#/projects/embedded` | one category of projects |
-| `#/projects/<id>` | the project list, scrolled to that project |
+| `#/about`, `#/skills`, `#/contact`, … | that window |
+| `#/projects/<id>` | that project, `id` being the one in `projects.json` |
 
 `?nointro` goes to the desk scene without the boot sequence, and `?nointro=os`
 to the desktop. Both are mostly for not sitting through the intro on every
@@ -137,18 +136,19 @@ The bottom of `content/images.json` describes where things are **inside the desk
 photo**, as 0–1 fractions of it — `0.5` means halfway across. Nothing here is
 duplicated in the CSS, so these are the only numbers to change.
 
-- **`screen`** — the lit area of the monitor, where the desktop is drawn. This
-  monitor faces the camera square on, so it is a plain rectangle. Measured off
-  the photo's own pixels. Only worth touching if the photo is re-cropped.
+- **`screen`** — the monitor's whole panel, right up to the inner edge of the
+  bezel, where the desktop is drawn. This monitor faces the camera square on, so
+  it is a plain rectangle. Measured off the photo's own pixels, and checked for
+  seams at four window sizes. Only worth touching if the photo is re-cropped.
 - **`hotspots.items`** — the clickable objects. Change a `target` to point an
-  object at a different page, or nudge `left/top/width/height` to move the box.
+  object at a different window, or nudge `left/top/width/height` to move the box.
   `"target": null` means the object is measured but nothing is drawn for it.
 - **`lamp`** — the centre of the warm light over the scene.
 
-The current map: the monitor opens the portfolio, the **microphone → Music**,
+The current map: the monitor opens the desktop, the **microphone → Music**,
 the **phone → Contact**, the **tablet → Projects**, and the **books →
-Experience**. Every page is also in the portfolio's own sidebar, so nothing is
-ever only reachable through a hotspot.
+Experience**. Every section also has an icon on the desktop, so nothing is ever
+only reachable through a hotspot.
 
 A `clock` block can be added back to the manifest to draw a live time over a
 clock in the photo; it is switched off for now.
@@ -173,7 +173,7 @@ manifest already points at these exact filenames.
 | File to supply | Path | Target size | Notes |
 |---|---|---|---|
 | **Desk photo — bigger version** | `assets/img/desk.jpg` | **~2400 × 1467**, JPEG quality 80, under 450 KB | **Supplied at 736 × 450** (made from `desktop 2.png`, 92 KB). It is blown up about 2× on a laptop, so it looks soft. Everything is measured against this framing, so a larger export of *the same image* is a one-file swap with no code change. |
-| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" on the Home page. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
+| Waving hand GIF | `assets/img/wave.gif` | 240 × 240, **transparent background**, under 300 KB | Optional. Sits beside "Hi, I'm" in the Welcome window. Until the file exists the line simply closes up — nothing looks broken. See "About the GIF" below. |
 | Photo of you | `assets/img/portrait.jpg` | 800 × 800 square, under 120 KB | About window |
 | ImpactIQ thumb | `assets/img/projects/impactiq-thumb.jpg` | 640 × 400, under 90 KB | Project grid card |
 | ImpactIQ photos ×3 | `assets/img/projects/impactiq-1/-2/-3.jpg` | 1600 × 1000, under 250 KB each | Rig, wiring, dashboard |
@@ -248,14 +248,14 @@ css/
   reset.css           Browser defaults flattened
   theme.css           EVERY colour, font, space, easing curve — edit here
   scene.css           Boot sequence + workbench stage
-  os.css              Desktop, window chrome and the portfolio pages
+  os.css              Retro desktop shell + window contents
   responsive.css      Breakpoints; mobile is a separate path, not a squeeze
 js/
   utils.js            Shared helpers, on window.AP.util
   content.js          JSON loading + the image manifest
   boot.js             Boot sequence and START card
   scene.js            Workbench, parallax, hotspots   (Phase 2)
-  os.js               Desktop shell, the portfolio window and its pages
+  os.js               Desktop shell and what is in each window
   windows.js          Window manager: open/focus/drag/minimise/close
 content/              All copy, as JSON
 assets/img/           Photos and screenshots

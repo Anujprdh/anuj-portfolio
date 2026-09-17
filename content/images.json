@@ -132,11 +132,11 @@
     }
   },
   "screen": {
-    "_comment": "The lit area of the monitor inside the desk photo, as 0-1 fractions. The monitor faces the camera square on, so it is a plain rectangle. Found by walking inward across the bezel and the thin black panel border to the first lit pixel, and taking the most common result across each whole edge. The black border is deliberately left showing: real panels have one.",
-    "left": 0.5598,
-    "top": 0.2778,
-    "width": 0.2894,
-    "height": 0.2556
+    "_comment": "The whole panel of the monitor inside the desk photo, as 0-1 fractions, right up to the inner edge of the bezel. It includes the thin black border around the lit area: left showing, that border read as a gap between the desktop and the monitor once the camera zoomed in. Each edge was found by walking outward from the screen until the bezel starts, taking the most common result along the whole edge; half a pixel is added on every side so the soft JPEG transition cannot show as a thin dark line at 6x zoom, and a full pixel extra on the right and the bottom, where a line still showed at half: the lower bezel is in shadow, so its transition is softer.",
+    "left": 0.5537,
+    "top": 0.2744,
+    "width": 0.3023,
+    "height": 0.2756
   },
   "hotspots": {
     "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the page of the portfolio it opens. Boxes were drawn onto the photo and checked by eye before being written here.",

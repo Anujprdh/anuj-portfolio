@@ -513,3 +513,26 @@ still there, switched off, because it is one manifest entry to bring back.
 This panel is wide and short, and the first pass ran Contact, Resume and Search
 off the bottom. The name went onto one line and the list tightened until all of
 it fits.
+
+---
+
+## Back to the retro desktop, and the screen taken to the bezel
+
+**The monochrome single-window design was reverted, at Anuj's call.** `os.js`,
+`os.css`, the projects intro, the hotspot colours and the font request went back
+to the teal-and-amber desktop from Phase 4, exactly as it was. What stayed from
+that round: the landscape photo, its four hotspots (mic, phone, tablet, books),
+and the dimmer lamp glow, which was about the photo being too bright rather
+than about the UI. The notes on the monochrome design above are left in place
+as a record of what was tried.
+
+**The screen now covers the panel's black border — reversing the call made a
+round ago.** Leaving that border showing looked right from across the room and
+wrong up close: at 6x zoom a 4px border is a 25px dark band between the desktop
+and the bezel, and it read as a misalignment, which is what was reported. The
+rectangle now runs from the inner edge of the bezel on all four sides, found by
+walking outward from the screen until the bezel starts. A half-pixel bleed hides
+the JPEG's soft transition; the right and bottom edges needed a full pixel,
+because a thin line still showed there at 1920 x 1080 — the lower bezel is in
+shadow, so its edge is the softest. Checked by sampling across all four seams at
+1280, 1440, 1512 and 1920 wide rather than by eye.

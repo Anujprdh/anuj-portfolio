@@ -6,22 +6,21 @@
   ],
   "images": {
     "desk": {
-      "src": "assets/img/desk.jpg",
-      "alt": "A dim desk at dusk: a widescreen monitor showing a document, a boom-arm microphone beside a small parts cabinet, a stack of books, a phone and a drawing tablet on a wooden desktop, and an architect lamp arching overhead.",
-      "w": 736,
-      "h": 450,
+      "src": "assets/img/desktop.jpg",
+      "alt": "A retro 1990s PC desk setup in warm sunlight: a beige CRT monitor running Unreal, a mechanical keyboard and mouse, a beige desktop tower with a 166 MHz LED readout, speakers, classic PC game boxes, a soda can, and an architect desk lamp on the left.",
+      "w": 1200,
+      "h": 675,
       "label": "DESK PHOTO",
-      "credit": "Photograph sourced from Pinterest.",
       "preload": true,
       "fit": "cover",
-      "screenAt": 0.37,
+      "screenAt": 0.43,
       "_fit": "cover fills the viewport and crops. This photo is landscape, so on a widescreen window only a thin strip of wall and floor is lost and every hotspot stays in shot. screenAt is where the monitor screen sits vertically in the viewport, 0 = top, 1 = bottom."
     },
     "portrait": {
-      "src": "assets/img/portrait.jpg",
+      "src": "assets/img/profile picture.jpeg",
       "alt": "Anuj Pradhan.",
-      "w": 800,
-      "h": 800,
+      "w": 1536,
+      "h": 2048,
       "label": "PHOTO OF ANUJ"
     },
     "impactiq-thumb": {
@@ -132,70 +131,90 @@
     }
   },
   "screen": {
-    "_comment": "The whole panel of the monitor inside the desk photo, as 0-1 fractions, right up to the inner edge of the bezel. It includes the thin black border around the lit area: left showing, that border read as a gap between the desktop and the monitor once the camera zoomed in. Each edge was found by walking outward from the screen until the bezel starts, taking the most common result along the whole edge; half a pixel is added on every side so the soft JPEG transition cannot show as a thin dark line at 6x zoom, and a full pixel extra on the right and the bottom, where a line still showed at half: the lower bezel is in shadow, so its transition is softer.",
-    "left": 0.5537,
-    "top": 0.2744,
-    "width": 0.3023,
-    "height": 0.2756
+    "_comment": "The whole panel of the monitor inside the desk photo, as 0-1 fractions, right up to the inner edge of the beige bezel so no dark recessed border or game text shows through.",
+    "left": 0.3229,
+    "top": 0.2037,
+    "width": 0.3338,
+    "height": 0.4393
   },
   "hotspots": {
-    "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the page of the portfolio it opens. Boxes were drawn onto the photo and checked by eye before being written here.",
+    "_comment": "Clickable objects in the desk photo, in 0-1 fractions. 'target' is the page of the portfolio it opens.",
     "items": [
       {
         "id": "monitor",
         "target": "os",
         "label": "Enter",
         "hint": "Open the portfolio",
-        "left": 0.5435,
-        "top": 0.2578,
-        "width": 0.322,
-        "height": 0.3133
+        "left": 0.312,
+        "top": 0.19,
+        "width": 0.356,
+        "height": 0.468
       },
       {
         "id": "mic",
         "target": "music",
         "label": "Music",
         "hint": "What I listen to",
-        "left": 0.1291,
-        "top": 0.4111,
-        "width": 0.1603,
-        "height": 0.1733
+        "left": 0.185,
+        "top": 0.54,
+        "width": 0.09,
+        "height": 0.2
       },
       {
         "id": "phone",
         "target": "contact",
         "label": "Contact",
         "hint": "Get in touch",
-        "left": 0.3451,
-        "top": 0.7133,
-        "width": 0.0584,
-        "height": 0.1
+        "left": 0.688,
+        "top": 0.51,
+        "width": 0.036,
+        "height": 0.21
       },
       {
         "id": "tablet",
         "target": "projects",
         "label": "Projects",
         "hint": "Things I have built",
-        "left": 0.462,
-        "top": 0.6356,
-        "width": 0.2473,
-        "height": 0.1956
+        "left": 0.725,
+        "top": 0.17,
+        "width": 0.2,
+        "height": 0.65
       },
       {
         "id": "books",
         "target": "experience",
         "label": "Experience",
         "hint": "Where I have worked",
-        "left": 0.3492,
-        "top": 0.5289,
-        "width": 0.1372,
-        "height": 0.1044
+        "left": 0.045,
+        "top": 0.44,
+        "width": 0.145,
+        "height": 0.25
+      },
+      {
+        "id": "lamp",
+        "action": "lamp",
+        "label": "Lamp",
+        "hint": "Toggle desk lamp",
+        "left": 0.08,
+        "top": 0.06,
+        "width": 0.155,
+        "height": 0.3
+      },
+      {
+        "id": "speaker",
+        "action": "sound",
+        "label": "Sound: ON",
+        "hint": "Toggle retro UI sound effects",
+        "left": 0.925,
+        "top": 0.535,
+        "width": 0.072,
+        "height": 0.28
       }
     ]
   },
   "lamp": {
     "_comment": "Centre of the desk lamp's light, as 0-1 fractions of the photo.",
-    "x": 0.7745,
-    "y": 0.1
+    "x": 0.13,
+    "y": 0.34
   }
 }

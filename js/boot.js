@@ -1,198 +1,120 @@
 /* ---------------------------------------------------------------------------
-   boot.js — the POST / boot sequence and the START card.
+   boot.js — Two-step pure-black intro video -> centered START box.
 
-   Two things run concurrently:
-     1. Real asset loading (content JSON, fonts, preloaded photos). The
-        progress bar reads from this, not from a timer.
-     2. The boot log animation, one line at a time.
-
-   The START card appears when BOTH have finished and at least
-   boot.json -> minDurationMs has elapsed, so a fast connection still gets a
-   sequence that reads as deliberate rather than a flash.
+   Step 1: Plays assets/video/video.mp4 (muted, autoplay, playsinline, no loop)
+           centered on #000000 while content JSON & desk photo preload in the
+           background.
+   Step 2: When the video ends (or on click / Space / Enter / reduced-motion /
+           autoplay block), smoothly fades out and hides the video, revealing
+           ONLY the centered "Anuj Pradhan — Portfolio" START box.
    --------------------------------------------------------------------------- */
 
 (function (AP) {
   'use strict';
 
-  const { $, el, sleep, nextFrame, clamp, prefersReducedMotion, session } = AP.util;
+  const { $, el, sleep, prefersReducedMotion } = AP.util;
 
-  const SKIP_KEY = 'ap.boot.seen';
   const ASSET_TIMEOUT_MS = 8000;
+  const VIDEO_FALLBACK_MS = 10000;
 
-  /* --- Progress accounting -------------------------------------------------
-     Units are weighted by rough cost: a JSON file is cheap, a full-bleed
-     photograph is not. Without weighting, loading eight tiny JSON files would
-     push the bar to 90% before the one asset that actually matters starts. */
-  const WEIGHT = { json: 1, fonts: 2, image: 6 };
+  let bootEl = null;
+  let videoEl = null;
+  let startBtn = null;
+  let assetsPromise = null;
+  let loadError = null;
+  let ready = false;
+  let entering = false;
+  let autoMuted = false;
+  let timers = [];
 
-  const progress = {
-    done: 0,
-    total: 0,
-    add(units) { this.total += units; },
-    complete(units) {
-      this.done = Math.min(this.done + units, this.total);
-      render();
-    },
-    get ratio() { return this.total ? this.done / this.total : 0; },
-  };
-
-  let bar, pct, logEl, cardEl, statusEl;
-
-  function render() {
-    const value = Math.round(clamp(progress.ratio, 0, 1) * 100);
-    if (!bar) return;
-    bar.style.width = `${value}%`;
-    pct.textContent = `${value}%`;
-    /* The role="progressbar" is on .boot__bar, the fill's parent — assistive
-       tech reads aria-valuenow, not the CSS width. */
-    bar.parentElement.setAttribute('aria-valuenow', value);
+  function clearTimers() {
+    for (const id of timers) clearTimeout(id);
+    timers = [];
   }
 
-  /* --- The log ------------------------------------------------------------ */
-
-  function lineNode(line) {
-    const node = el('div', {
-      class: `boot__line${line.head ? ' boot__line--head' : ''}`,
-    }, [
-      el('span', { class: 'boot__line-text', text: line.t }),
-      line.s
-        ? el('span', {
-            class: `boot__status${line.s === 'WARN' ? ' boot__status--warn' : ''}`,
-            text: `[ ${line.s} ]`,
-          })
-        : null,
-    ]);
-    return node;
+  function later(fn, ms) {
+    const id = setTimeout(fn, ms);
+    timers.push(id);
+    return id;
   }
 
-  function appendLine(line) {
-    /* The log column is justified to flex-end with overflow hidden, so
-       appending pushes older lines up out of view on their own — no scrolling
-       involved, and nothing to keep in sync. */
-    logEl.append(lineNode(line));
-  }
+  /* --- Background asset preloading ---------------------------------------- */
 
-  function renderAllLinesInstantly(lines) {
-    const frag = document.createDocumentFragment();
-    lines.forEach((line, i) => frag.append(lineNode({ ...line, head: i === 0 })));
-    logEl.replaceChildren(frag);
-  }
-
-  async function playLog(lines, shouldStop) {
-    for (let i = 0; i < lines.length; i += 1) {
-      if (shouldStop()) {
-        /* Skipped mid-run: dump the remaining lines at once so the log is
-           complete rather than truncated. */
-        lines.slice(i).forEach(appendLine);
-        return;
-      }
-      appendLine({ ...lines[i], head: i === 0 });
-      await sleep(lines[i].d || 100);
-    }
-  }
-
-  /* --- Asset loading ------------------------------------------------------ */
-
-  /* Loads everything except boot.json (which the caller has already fetched,
-     because nothing can be drawn without it). Returns a promise; the caller
-     deliberately does NOT await it straight away, so the log animation and
-     the downloading happen at the same time. */
-  async function loadRemainingAssets() {
-    /* document.fonts.ready resolves once web fonts have finished loading, so
-       the START card is never painted mid font-swap. */
-    const fonts = (document.fonts ? document.fonts.ready : Promise.resolve())
-      .then(() => progress.complete(WEIGHT.fonts))
-      .catch(() => progress.complete(WEIGHT.fonts));
-
-    await AP.content.loadAll((key) => {
-      if (key !== 'boot') progress.complete(WEIGHT.json);
-    });
-
-    /* Image weights are only known once images.json has been parsed, so the
-       denominator grows here. The bar can therefore slow down mid-run — which
-       is what a real loader does. */
+  async function preloadAll() {
+    const fonts = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+    await AP.content.loadAll();
     const keys = AP.content.preloadKeys();
-    progress.add(keys.length * WEIGHT.image);
-    render();
-
-    const images = keys.map((key) =>
-      AP.content.preloadImage(key).then((result) => {
-        if (!result.ok) {
-          console.warn(`[boot] missing asset "${key}" — a placeholder will be shown.`);
-        }
-        progress.complete(WEIGHT.image);
-        return result;
-      })
-    );
-
+    const images = keys.map((key) => AP.content.preloadImage(key));
     await Promise.all([fonts, ...images]);
   }
 
-  /* --- The START card ----------------------------------------------------- */
-
-  function buildCard(card) {
-    const start = el('button', {
-      class: 'terminal-btn boot__start',
-      type: 'button',
-      id: 'boot-start',
-      text: `[ ${card.button} ]`,
-    });
-
-    start.addEventListener('click', enterSite, { once: true });
-
-    cardEl.replaceChildren(
-      el('div', { class: 'boot__card-inner', role: 'group', 'aria-label': 'Start the portfolio' }, [
-        el('p', { class: 'boot__card-heading', text: card.heading }),
-        el('p', { class: 'boot__card-warning', text: card.warning }),
-        el('p', { class: 'boot__card-prompt', text: card.prompt }),
-        el('div', { class: 'boot__card-actions' }, [start]),
-      ])
-    );
-
-    cardEl.hidden = false;
-    start.focus({ preventScroll: true });
-  }
-
-  /* Shown when the content layer cannot be read at all. The overwhelmingly
-     likely cause is the page being opened as a file:// URL, where browsers
-     block fetch() outright — so say that plainly and give the fix, rather than
-     printing a raw TypeError at someone. */
-  function buildErrorCard(error) {
+  function showLoadError(error) {
+    const card = $('#boot-card');
+    if (!card) return;
     const isFileProtocol = window.location.protocol === 'file:';
     const detail = isFileProtocol
-      ? 'Opened as a file:// URL. Browsers block fetch() on local files, so /content/*.json cannot be read.'
-      : String(error.message || error);
+      ? 'Opened as a file:// URL. Serve this folder over http (e.g. python3 -m http.server 8000 or double-click serve.command).'
+      : String(error && error.message ? error.message : error);
 
-    cardEl.replaceChildren(
-      el('div', { class: 'boot__card-inner' }, [
-        el('p', { class: 'boot__card-heading', text: 'BOOT HALTED — content could not be loaded' }),
-        el('p', { class: 'boot__card-warning', text: detail }),
-        el('p', { class: 'boot__card-prompt', text: 'Serve the folder over http instead:' }),
-        el('pre', {
-          class: 'boot__card-prompt',
-          text: '  cd anuj-portfolio\n  python3 -m http.server 8000\n  open http://localhost:8000',
-        }),
-        el('p', {
-          class: 'boot__card-prompt',
-          text: 'Or double-click serve.command in the project folder. GitHub Pages serves over http, so the deployed site is unaffected.',
-        }),
-      ])
+    card.replaceChildren(
+      el('p', { class: 'boot__card-title', text: 'Unable to load portfolio content' }),
+      el('p', { class: 'boot__card-sub', text: detail }),
     );
-    cardEl.hidden = false;
+    if (bootEl) {
+      bootEl.classList.add('is-skipped', 'is-video-out', 'is-video-gone', 'is-ready');
+    }
   }
 
-  /* --- Leaving the boot screen -------------------------------------------- */
+  /* --- Skip / Step 2 / Enter ---------------------------------------------- */
+
+  function revealBox({ instant = false } = {}) {
+    if (ready) return;
+    ready = true;
+    clearTimers();
+    if (!bootEl) return;
+
+    if (videoEl) {
+      try { videoEl.pause(); } catch (_) { /* ignore */ }
+    }
+
+    if (instant) {
+      bootEl.classList.add('is-skipped', 'is-video-out', 'is-video-gone', 'is-ready');
+    } else {
+      bootEl.classList.add('is-video-out');
+      later(() => { if (bootEl) bootEl.classList.add('is-ready'); }, 220);
+      later(() => { if (bootEl) bootEl.classList.add('is-video-gone'); }, 480);
+    }
+
+    if (startBtn) startBtn.focus({ preventScroll: true });
+  }
 
   async function enterSite() {
-    const boot = $('#boot');
-    session.set(SKIP_KEY, true);
+    if (entering || !bootEl) return;
+    entering = true;
+    clearTimers();
 
-    boot.classList.add('is-leaving');
-    /* Wait for the fade before removing the node, so the transition is seen.
-       transitionend can be missed if the element is hidden early, so this is a
-       plain timed wait matched to --d-slow. */
-    await sleep(prefersReducedMotion() ? 0 : 520);
-    boot.remove();
+    if (startBtn) startBtn.disabled = true;
+
+    if (assetsPromise) {
+      try {
+        await AP.util.withTimeout(assetsPromise, ASSET_TIMEOUT_MS, 'asset preload');
+      } catch (err) {
+        if (loadError) {
+          entering = false;
+          showLoadError(loadError);
+          return;
+        }
+        console.warn('[boot] continuing anyway:', err.message);
+      }
+    }
+
+    bootEl.classList.add('is-leaving');
+    await sleep(prefersReducedMotion() ? 0 : 480);
+
+    bootEl.style.display = 'none';
+    bootEl.style.pointerEvents = 'none';
+    bootEl.remove();
+    bootEl = null;
 
     document.body.dataset.stage = 'scene';
     AP.scene.enter();
@@ -201,112 +123,108 @@
   /* --- Orchestration ------------------------------------------------------ */
 
   async function init() {
-    logEl = $('#boot-log');
-    cardEl = $('#boot-card');
-    bar = $('#boot-bar-fill');
-    pct = $('#boot-pct');
-    statusEl = $('#boot-status');
+    bootEl = $('#boot');
+    videoEl = $('#boot-video');
+    startBtn = $('#boot-start');
+    if (!bootEl) return;
 
-    /* ?nointro sends a visitor straight past the sequence — useful for linking
-       someone directly to the work, and the only way to reach the scene during
-       development without sitting through the boot every reload.
-       ?nointro=os goes one further and opens the desktop. */
-    /* A deep link such as #/projects/impactiq is a request for that window, so
-       the boot sequence and the camera move are both beside the point. */
+    /* ?nointro or deep links (#/projects/...) bypass the intro completely. */
     const params = new URLSearchParams(window.location.search);
     const deepLink = window.location.hash.startsWith('#/');
     if (params.has('nointro') || deepLink) {
       try {
         await AP.content.loadAll();
       } catch (error) {
-        statusEl.textContent = 'ERROR';
-        buildErrorCard(error);
+        showLoadError(error);
         return;
       }
-      $('#boot').remove();
+      bootEl.remove();
+      bootEl = null;
       document.body.dataset.stage = 'scene';
       AP.scene.enter();
       if (deepLink || params.get('nointro') === 'os') AP.scene.skipToOS(params.get('open'));
       return;
     }
 
-    const skipBtn = $('#boot-skip');
-    let skipped = false;
-
-    function skip() { skipped = true; }
-    skipBtn.addEventListener('click', skip);
-    /* Escape skips too — the same affordance without reaching for the mouse. */
-    document.addEventListener('keydown', function onEsc(e) {
-      if (e.key === 'Escape') { skip(); document.removeEventListener('keydown', onEsc); }
+    /* Kick off real asset loading silently in the background. */
+    assetsPromise = preloadAll().catch((err) => {
+      loadError = err;
+      throw err;
     });
 
-    const startedAt = performance.now();
+    if (startBtn) {
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enterSite();
+      });
+    }
 
-    /* A returning visitor in the same tab, or anyone whose OS asks for reduced
-       motion, goes straight to the START card. sessionStorage (not local) is
-       deliberate: the intro is worth seeing once per visit, not once ever. */
-    const returning = session.get(SKIP_KEY, false) === true;
-    const fastPath = prefersReducedMotion() || returning;
-    if (fastPath) { skipped = true; skipBtn.hidden = true; }
+    /* While the video is playing: if the browser forced it muted, the first
+       click unmutes it without skipping out; otherwise clicking skips to Step 2. */
+    bootEl.addEventListener('click', () => {
+      if (ready) return;
+      if (autoMuted && videoEl && !videoEl.paused) {
+        videoEl.muted = false;
+        autoMuted = false;
+        return;
+      }
+      revealBox({ instant: true });
+    });
 
-    /* Count the units we already know about: one per JSON file, plus fonts. */
-    progress.add(Object.keys(AP.content.FILES).length * WEIGHT.json);
-    progress.add(WEIGHT.fonts);
+    /* Space / Enter skips the video in Step 1, or triggers START in Step 2. */
+    const onKey = (e) => {
+      if (!bootEl) {
+        document.removeEventListener('keydown', onKey);
+        return;
+      }
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!ready) {
+        revealBox({ instant: true });
+      } else {
+        document.removeEventListener('keydown', onKey);
+        enterSite();
+      }
+    };
+    document.addEventListener('keydown', onKey);
 
-    /* boot.json first and on its own — there is no sequence without it. */
-    let bootData;
-    try {
-      bootData = await AP.content.loadFile('boot');
-      progress.complete(WEIGHT.json);
-    } catch (error) {
-      statusEl.textContent = 'ERROR';
-      skipBtn.hidden = true;
-      buildErrorCard(error);
+    /* Reduced motion or missing video element: show only the centered START box. */
+    if (prefersReducedMotion() || !videoEl) {
+      revealBox({ instant: true });
       return;
     }
 
-    /* Kick off the rest WITHOUT awaiting: the bar fills while the log plays. */
-    const assets = loadRemainingAssets();
-    assets.catch(() => {}); // handled below; this just avoids an unhandled rejection
+    videoEl.addEventListener('ended', () => revealBox({ instant: false }), { once: true });
+    videoEl.addEventListener('error', () => revealBox({ instant: true }), { once: true });
 
-    const lines = bootData.lines || [];
-    if (skipped) {
-      renderAllLinesInstantly(lines);
-    } else {
-      statusEl.textContent = 'POST';
-      await playLog(lines, () => skipped);
+    /* Safety fallback timeout in case autoplay is blocked or 'ended' never fires. */
+    let fallbackId = later(() => revealBox({ instant: false }), VIDEO_FALLBACK_MS);
+    videoEl.addEventListener('loadedmetadata', () => {
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        clearTimeout(fallbackId);
+        fallbackId = later(
+          () => revealBox({ instant: false }),
+          Math.ceil(videoEl.duration * 1000) + 1200
+        );
+      }
+    }, { once: true });
+
+    /* Try unmuted autoplay first. If the browser blocks unmuted autoplay before
+       a user gesture, fall back to muted playback so the video never stalls on
+       a black screen; a click during playback unmutes it. */
+    videoEl.muted = false;
+    const playPromise = videoEl.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (ready || !videoEl) return;
+        autoMuted = true;
+        videoEl.muted = true;
+        const mutedPlay = videoEl.play();
+        if (mutedPlay && typeof mutedPlay.catch === 'function') {
+          mutedPlay.catch(() => revealBox({ instant: true }));
+        }
+      });
     }
-
-    /* Now wait for the real work, with a ceiling so a stalled request cannot
-       hold the visitor on the boot screen indefinitely. */
-    try {
-      await AP.util.withTimeout(assets, ASSET_TIMEOUT_MS, 'asset preload');
-    } catch (error) {
-      console.warn('[boot] continuing anyway:', error.message);
-      progress.done = progress.total;   // never strand the bar mid-way
-      render();
-    }
-
-    /* Minimum on-screen time, so a warm cache does not flash the sequence.
-       Skipped or reduced-motion runs are exempt — those visitors asked for
-       it to be over. */
-    if (!fastPath && !skipped) {
-      const elapsed = performance.now() - startedAt;
-      const min = bootData.minDurationMs || 1800;
-      if (elapsed < min) await sleep(min - elapsed);
-    }
-
-    statusEl.textContent = 'READY';
-    logEl.append(el('div', { class: 'boot__line' }, [
-      el('span', { class: 'boot__line-text' }, [
-        'boot complete ',
-        el('span', { class: 'boot__cursor', 'aria-hidden': 'true' }),
-      ]),
-    ]));
-
-    await nextFrame();
-    buildCard(bootData.card);
-    skipBtn.hidden = true;
   }
 
   AP.boot = { init };

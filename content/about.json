@@ -2,9 +2,11 @@
   "heading": "About Me",
   "portrait": "portrait",
   "body": [
-    "I'm a Computer Engineering Technologist based in Toronto. I like the part of engineering where software has to meet something physical — a sensor that drifts, a motor that stalls, a board that browns out when you least expect it. That's the work I want to keep doing.",
-    "Before Seneca I spent a year on the other side of the desk, doing IT support for WorldLink in Kathmandu. Fixing home networks for people who did not care what a subnet was taught me two things: how users actually break things, and that a fix nobody can explain isn't finished. I still write documentation like someone will have to read it at 2am.",
-    "I'm heading toward embedded systems and backend work, with enough networking and IT infrastructure behind me to be useful when the problem turns out to be the network after all."
+    "Hi there! Welcome to my portfolio. ❤️",
+    "I’m Anuj, a Computer Engineering Technology graduate from Seneca Polytechnic (3.7/4.0 GPA) living in Toronto. I love figuring out how things work—whether that’s wiring up a circuit, fixing a stubborn network, or writing code to build something from scratch.",
+    "Over the past few years, I’ve gotten hands-on experience across hardware, software, and IT support. I interned at WorldLink Communication fixing routers, modems, and Wi-Fi issues for homes and small offices, and I’ve built projects ranging from a smart ESP32-S3 impact test bench to full-stack web apps and Linux security labs. I also hold my Microsoft Azure Fundamentals cert and completed Cisco’s CCNA: Switching, Routing, and Wireless Essentials course.",
+    "Right now, I’m looking for an entry-level role in IT support, networking, electronics, or software in the Greater Toronto Area. I’m authorized to work full-time in Canada with no sponsorship needed.",
+    "Feel free to click around the desktop, check out my projects, or grab the resume that fits the job you're hiring for. Thanks for stopping by!"
   ],
   "education": {
     "school": "Seneca Polytechnic",

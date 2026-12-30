@@ -7,30 +7,21 @@
    document view. This file holds the shared breakpoint rules.
    --------------------------------------------------------------------------- */
 
-/* Boot on small screens: shorter log window, tighter card. */
-@media (max-width: 900px) {
-  .boot__log { max-height: 46vh; }
-
-  .boot__card-inner {
-    border-width: 2px;
-    gap: var(--s-4);
-  }
-
-  .boot__start {
-    width: 100%;
-    letter-spacing: 0.18em;
+/* Boot intro responsive sizing across mobile portrait and short landscape */
+@media (max-width: 767px) {
+  .boot__card {
+    width: min(360px, 92vw);
+    padding: 20px 18px;
   }
 }
 
-@media (max-width: 560px) {
-  #boot { font-size: var(--fs-xs); }
-  .boot__line { gap: var(--s-2); }
-  .boot__skip { position: static; margin-top: var(--s-3); justify-self: end; }
-}
-
-/* Very short viewports (a laptop with dev tools open) — protect the card. */
-@media (max-height: 560px) {
-  .boot__log { max-height: 40vh; }
+/* Short mobile landscape (e.g. 844x390): keep START box compact and centered */
+@media (max-height: 520px) {
+  .boot__card {
+    width: min(420px, 88vw);
+    padding: 16px 20px;
+    gap: 6px;
+  }
 }
 
 /* --- Workbench scene ------------------------------------------------------
@@ -44,6 +35,364 @@
   .hotspot__label { display: none; }
 }
 
-/* The desktop on the monitor is scaled, not reflowed, so it needs no
-   breakpoint of its own — it simply gets smaller. Phase 5 replaces the whole
-   scene below 900px anyway. */
+/* =========================================================================
+   ROTATE-PHONE OVERLAY (portrait phones only)
+   ========================================================================= */
+
+.rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 12, 22, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.rotate-overlay[hidden] { display: none; }
+
+.rotate-card {
+  width: min(320px, 100%);
+  background: #c8cce2;
+  border: 2px solid;
+  border-color: #f4f6ff #6c7296 #6c7296 #f4f6ff;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.65);
+  color: #14182b;
+  font-family: var(--f-mono);
+}
+
+.rotate-card__bar {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  margin: 2px;
+  background: linear-gradient(90deg, #162a84 0%, #3d5cc6 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.rotate-card__body {
+  margin: 0 2px 2px;
+  padding: 20px 18px 18px;
+  background: #f7f8fd;
+  border: 2px solid;
+  border-color: #6c7296 #f4f6ff #f4f6ff #6c7296;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.rotate-card__glyph {
+  width: 52px;
+  height: 52px;
+  color: #1d3699;
+}
+
+.rotate-card__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: phone-tilt 2.2s ease-in-out infinite;
+}
+
+@keyframes phone-tilt {
+  0%, 20%   { transform: rotate(0deg); }
+  50%, 75%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-card__icon { animation: none; }
+}
+
+.rotate-card__msg {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #14182b;
+}
+
+.rotate-card__btn {
+  padding: 7px 12px;
+  background: #c8cce2;
+  border: 2px solid;
+  border-color: #f4f6ff #6c7296 #6c7296 #f4f6ff;
+  color: #14182b;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.rotate-card__btn:active {
+  border-color: #6c7296 #f4f6ff #f4f6ff #6c7296;
+  background: #dce0f4;
+}
+
+/* =========================================================================
+   MOBILE LANDSCAPE — Full retro workbench desk scene (CRT, keyboard, tower,
+   books, posters) fitted cleanly with zero cropping or scrollbars.
+   ========================================================================= */
+
+@media (orientation: landscape) and (max-height: 560px),
+       (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1023px) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .rotate-overlay {
+    display: none !important;
+  }
+
+  #scene {
+    background: #0d0b09;
+    overflow: hidden;
+  }
+
+  /* Cover the full sideways phone screen edge-to-edge while preserving the
+     photo's exact --ar aspect ratio so the CRT screen and every hotspot stay
+     locked to the exact same coordinates with zero distortion. */
+  .scene__stage {
+    --overscan: 1;
+    width:  max(100vw, 100dvh * var(--ar));
+    height: max(100dvh, 100vw / var(--ar));
+  }
+
+  .scene__photo {
+    object-fit: cover;
+  }
+}
+
+/* =========================================================================
+   MOBILE PORTRAIT (< 768px & portrait) — Rotate prompt on top; if dismissed
+   via "Continue in portrait anyway", show the clean 1:1 portrait desktop.
+   Desktop (>= 1024px / wide non-touch) is completely untouched.
+   ========================================================================= */
+
+@media (max-width: 767px) and (orientation: portrait) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* Hide the wide desk photo only in portrait fallback mode. */
+  .scene__photo,
+  .scene__backdrop,
+  .scene__lamp,
+  .scene__vignette,
+  .scene__hotspots,
+  .scene__credit,
+  .scene__clock {
+    display: none !important;
+  }
+
+  /* Fill the full portrait phone viewport edge-to-edge at 1:1 scale. */
+  #scene,
+  .scene__stage,
+  .scene__screen,
+  .screen__skew,
+  .os-preview,
+  .os-preview__inner,
+  .os-shell {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    transform: none !important;
+    clip-path: none !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  .os-shell {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    font-size: 13px;
+  }
+
+  .os-desktop {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Clean 3-column grid for all 9 desktop icons (including Recycle Bin). */
+  .os-icons,
+  .os-preview .os-icons {
+    position: absolute;
+    inset: 0;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 14px 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    justify-items: center;
+    gap: 10px 4px;
+    overflow-y: auto;
+    pointer-events: auto;
+  }
+
+  .os-icons > li,
+  .os-icon-item--recycle {
+    position: static;
+    width: 100%;
+    max-width: 112px;
+  }
+
+  .os-icon {
+    padding: 6px 2px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .os-icon__glyph {
+    width: 36px;
+    height: 36px;
+  }
+
+  .os-icon__label {
+    word-break: break-word;
+  }
+
+  /* Windows layer fills the full width above the taskbar; clicks pass through
+     to the 3-column desktop icons whenever no window is open. */
+  .os-windows {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .win,
+  .os-preview .win {
+    position: absolute;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0;
+    max-width: 100%;
+    box-shadow: none;
+    pointer-events: auto;
+  }
+
+  .win__resize {
+    display: none !important;
+  }
+
+  .win__bar {
+    cursor: default;
+    padding: 6px 6px 6px 10px;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .win__btns {
+    gap: 6px;
+  }
+
+  /* Larger thumb-friendly window buttons (especially Close X). */
+  .win__btn {
+    width: 32px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .win__btn--close {
+    width: 36px;
+    font-weight: 700;
+  }
+
+  .win__body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px 20px;
+  }
+
+  /* Keep window content cleanly inside the phone width with zero overflow. */
+  .home__name { font-size: 26px; }
+  .doc__lede { flex-direction: column; gap: 12px; }
+  .doc__portrait { flex: 0 0 auto; }
+  .contact__address { word-break: break-all; font-size: 13px; }
+  .resume__controls { justify-content: flex-start; }
+
+  /* Pin the taskbar cleanly across the full bottom width with zero cutoff. */
+  .os-taskbar {
+    position: relative;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    padding: 5px 6px;
+    gap: 5px;
+    overflow: hidden;
+  }
+
+  .os-start {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .os-tasks {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .os-tasks::-webkit-scrollbar { display: none; }
+
+  .os-task {
+    flex: 0 1 120px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .os-tray {
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 3px 4px 3px 6px;
+  }
+
+  .os-tray__btn {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .os-clock {
+    font-size: 11px;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+
+  /* Start menu fits neatly above the mobile taskbar; hide desk-only item. */
+  .os-menu {
+    left: 6px;
+    bottom: 6px;
+    max-width: calc(100vw - 12px);
+  }
+
+  .os-menu__desk-only {
+    display: none;
+  }
+}

@@ -4,25 +4,28 @@
    --------------------------------------------------------------------------- */
 
 /* =========================================================================
-   BOOT SEQUENCE
+   BOOT INTRO — Pure-Black Intro Video -> Centered Start Box
    ========================================================================= */
 
 #boot {
+  /* Slight 90% scale for subtle breathing room around the edges on desktop/landscape */
+  --boot-video-scale: 0.9;
+
   position: fixed;
-  inset: 0;                      /* shorthand for top/right/bottom/left: 0 */
+  inset: 0;
   z-index: var(--z-boot);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-rows: 1fr auto;
-  background: radial-gradient(120% 90% at 50% 40%, #16130f 0%, var(--c-bg-deep) 70%);
-  color: var(--c-green);
+  place-items: center;
+  background: #000000;
+  color: #ffffff;
   font-family: var(--f-mono);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  padding: clamp(var(--s-4), 4vw, var(--s-7));
+  padding: 0;
+  margin: 0;
   overflow: hidden;
-  /* Animating opacity (not display or height) keeps the work on the GPU
-     compositor — no layout recalculation, no jank. */
-  transition: opacity var(--d-slow) var(--ease-io);
+  transition: opacity 480ms var(--ease-io);
 }
 
 #boot.is-leaving {
@@ -30,204 +33,163 @@
   pointer-events: none;
 }
 
-/* Faint scanline wash over the boot screen, drawn with a repeating gradient
-   rather than an image so it costs nothing to download. */
+/* Very faint CRT scanlines on top — never dims white details or grays out black */
 #boot::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 3;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.22) 3px,
-    rgba(0, 0, 0, 0) 4px
+    transparent 0px,
+    transparent 2px,
+    rgba(255, 255, 255, 0.025) 3px,
+    transparent 4px
   );
-  opacity: 0.5;
-  mix-blend-mode: multiply;
 }
 
-.boot__log {
-  align-self: end;
-  max-width: 76ch;
-  margin: 0 auto;
+.boot__stage {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  /* The log grows downward; cap it and scroll rather than pushing the
-     progress bar off screen on short viewports. */
-  max-height: 58vh;
-  /* flex-end + overflow:hidden gives terminal behaviour for free: new lines
-     are appended at the bottom and older ones are pushed up and clipped. */
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.boot__line {
-  display: flex;
-  gap: var(--s-3);
-  white-space: pre;
-  color: var(--c-green-dim);
-  /* Each line fades up as it is appended. */
-  animation: boot-line-in 220ms var(--ease-out) both;
-}
-
-.boot__line--head {
-  color: var(--c-accent);
-  margin-bottom: var(--s-2);
-}
-
-.boot__line-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.boot__status {
-  flex: 0 0 auto;
-  color: var(--c-green);
-}
-
-.boot__status--warn { color: var(--c-warn); }
-
-@keyframes boot-line-in {
-  from { opacity: 0; transform: translateY(3px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* --- Progress -------------------------------------------------------------
-   The width of .boot__bar-fill is set from JS as a percentage of real assets
-   loaded, not a timer. */
-.boot__progress {
-  max-width: 76ch;
-  width: 100%;
-  margin: var(--s-6) auto 0;
-  display: grid;
-  gap: var(--s-2);
-}
-
-.boot__progress-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s-4);
-  color: var(--c-dim);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-}
-
-.boot__progress-row span:last-child {
-  /* tabular-nums makes every digit the same width, so 9% -> 10% -> 100% does
-     not jiggle the layout as the bar fills. */
-  font-variant-numeric: tabular-nums;
-  min-width: 5ch;
-  text-align: right;
-}
-
-.boot__bar {
-  height: 10px;
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--radius-sm);
-  padding: 2px;
-  background: #0e0c0a;
-}
-
-.boot__bar-fill {
   height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--c-accent-dim), var(--c-accent));
-  box-shadow: 0 0 12px -2px var(--c-accent-glow);
-  transition: width 180ms linear;
-}
-
-.boot__skip {
-  position: absolute;
-  right: clamp(var(--s-4), 4vw, var(--s-7));
-  bottom: clamp(var(--s-4), 4vw, var(--s-7));
-  font-size: var(--fs-xs);
-  letter-spacing: 0.14em;
-  color: var(--c-faint);
-  background: none;
-  border: none;
-  padding: var(--s-2);
-  z-index: 2;
-}
-
-.boot__skip:hover,
-.boot__skip:focus-visible { color: var(--c-accent); }
-
-/* --- The START card -------------------------------------------------------
-   Bordered terminal card, centred, replaces the log when boot completes. */
-.boot__card {
-  position: absolute;
-  inset: 0;
+  margin: 0;
+  padding: 0;
   display: grid;
   place-items: center;
-  padding: var(--s-5);
-  z-index: 3;
 }
 
-.boot__card[hidden] { display: none; }
+/* --- Step 1: Full-Bleed Edge-to-Edge Intro Video ------------------------- */
 
-.boot__card-inner {
-  width: min(640px, 100%);
-  background: #060605;
-  border: 3px solid var(--c-line-strong);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.8),
-    0 40px 80px -30px rgba(0, 0, 0, 0.9);
-  padding: clamp(var(--s-5), 4vw, var(--s-7));
+.boot__video {
+  grid-area: 1 / 1;
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(var(--boot-video-scale));
+  transform-origin: center center;
+  border: 0;
+  outline: none;
+  background: #000000;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: screen;
+  filter: contrast(1.08) brightness(1.02);
+  opacity: 1;
+  transition: opacity 450ms ease-out;
+}
+
+@media (orientation: portrait) {
+  .boot__video {
+    position: static;
+    width: 100vw;
+    height: auto;
+    max-height: 100dvh;
+    object-fit: contain;
+    transform: none;
+  }
+}
+
+#boot.is-video-out .boot__video {
+  opacity: 0;
+}
+
+#boot.is-video-gone .boot__video {
+  display: none;
+}
+
+/* Skip / reduced motion: disable transitions and jump cleanly to Step 2 */
+#boot.is-skipped .boot__video,
+#boot.is-skipped .boot__card {
+  transition: none !important;
+}
+
+/* --- Step 2: ONLY the Centered Minimalist Box ---------------------------- */
+
+.boot__card {
+  grid-area: 1 / 1;
+  width: min(460px, 92vw);
+  background: #000000;
+  border: 3px solid #555555;
+  border-radius: 0;
+  padding: clamp(22px, 3.5vw, 32px) clamp(22px, 4vw, 36px);
   display: grid;
-  gap: var(--s-5);
-  animation: card-in var(--d-slow) var(--ease-out) both;
+  gap: 10px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
 }
 
-@keyframes card-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
-  to   { opacity: 1; transform: none; }
+#boot.is-ready .boot__card {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
-.boot__card-heading {
-  font-size: var(--fs-md);
-  font-weight: 500;
+.boot__card-title {
+  color: #ffffff;
+  font-size: clamp(15px, 1.8vw, 18px);
+  font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--c-text);
 }
 
-.boot__card-warning {
-  color: var(--c-warn);
-  font-size: var(--fs-sm);
-  max-width: 52ch;
+.boot__card-sub {
+  color: #999999;
+  font-size: clamp(11.5px, 1.25vw, 13px);
+  letter-spacing: 0.03em;
 }
 
 .boot__card-prompt {
-  color: var(--c-dim);
-  font-size: var(--fs-sm);
+  color: #cccccc;
+  font-size: clamp(12px, 1.3vw, 13.5px);
+  margin-top: 4px;
 }
 
 .boot__card-actions {
   display: flex;
   justify-content: center;
-  padding-top: var(--s-2);
+  margin-top: 10px;
 }
 
 .boot__start {
-  font-size: var(--fs-md);
+  min-height: 44px;
+  padding: 10px 38px;
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #666666;
+  border-radius: 0;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
   letter-spacing: 0.22em;
-  padding: var(--s-3) var(--s-7);
-  border-width: 2px;
-  border-color: var(--c-line-strong);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-/* Blinking block cursor at the end of the log. */
+.boot__start:hover,
+.boot__start:focus-visible {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  outline: none;
+}
+
 .boot__cursor {
   display: inline-block;
-  width: 0.6em;
-  height: 1em;
-  background: var(--c-green);
-  vertical-align: text-bottom;
+  margin-left: 2px;
+  color: #ffffff;
   animation: blink 1.05s steps(1, end) infinite;
 }
 
@@ -238,6 +200,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .boot__cursor { animation: none; }
+  .boot__video,
+  .boot__card { transition: none !important; }
 }
 
 /* =========================================================================
@@ -369,6 +333,60 @@
   0%, 100% { opacity: 1; }
   45%      { opacity: 0.93; }
   70%      { opacity: 1.02; }
+}
+
+/* Soft night-time dim overlay when the desk lamp hotspot is toggled OFF.
+   Sits underneath .scene__screen so the CRT monitor stays bright and clear. */
+.scene__dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    65% 65% at 49% 42%,
+    rgba(6, 12, 24, 0.34) 0%,
+    rgba(4, 7, 16, 0.66) 60%,
+    rgba(2, 4, 10, 0.80) 100%
+  );
+  opacity: 0;
+  transition: opacity 420ms var(--ease-io);
+}
+
+.scene__stage.is-lamp-off .scene__dim {
+  opacity: 1;
+}
+
+.scene__stage.is-lamp-off .scene__lamp {
+  opacity: 0;
+  animation: none;
+  transition: opacity 320ms var(--ease-io);
+}
+
+.scene__stage.is-lamp-off .scene__screen {
+  box-shadow: 0 0 9vmin 0 rgba(120, 185, 255, 0.38);
+}
+
+/* Non-blocking tiny retro status pill for desk prop toggles (Lamp / Sound). */
+.scene__toast {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 3px 8px;
+  background: rgba(8, 12, 10, 0.9);
+  border: 1px solid #4ade72;
+  color: #7dff9b;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+.scene__toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 6px));
 }
 
 /* Pinned to the VIEWPORT, not the stage — a vignette that drifts with the

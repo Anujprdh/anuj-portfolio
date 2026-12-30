@@ -1,12 +1,135 @@
 {
   "heading": "Skills",
-  "intro": "Grouped the way the bench is: by drawer. No percentages — a number on a skill bar tells you nothing.",
+  "intro": "Grouped like drawers on a workbench. No skill bars or percentages — they don't really mean much.",
   "drawers": [
-    { "id": "programming", "label": "Programming", "items": ["Python", "C", "C++", "C#", "JavaScript", "SQL"] },
-    { "id": "embedded", "label": "Embedded & Hardware", "items": ["ESP32", "ARM", "Sensor integration", "Motor & servo control", "PCB basics", "Oscilloscope", "Multimeter"] },
-    { "id": "network", "label": "Networking & Security", "items": ["TCP/IP", "VLAN", "VPN", "Firewalls", "DNS/DHCP", "Wireshark", "MFA", "Network monitoring", "CCNA"] },
-    { "id": "cloud", "label": "Cloud & DevOps", "items": ["Azure fundamentals", "CI/CD basics", "Git"] },
-    { "id": "it", "label": "IT & Systems", "items": ["Microsoft 365", "Active Directory", "Group Policy", "Windows Server", "Windows / macOS / Linux", "Imaging & deployment", "VoIP"] },
-    { "id": "remote", "label": "Remote Support", "items": ["RDP", "TeamViewer", "RealVNC", "VPN clients"] }
+    {
+      "id": "programming",
+      "label": "Programming",
+      "items": [
+        "Python",
+        "C",
+        "C++",
+        "Embedded C",
+        "C#",
+        ".NET / LINQ",
+        "Java",
+        "Kotlin",
+        "JavaScript",
+        "TypeScript",
+        "SQL (MySQL, PostgreSQL)"
+      ]
+    },
+    {
+      "id": "backend-web-data",
+      "label": "Backend, Web & Data",
+      "items": [
+        "FastAPI",
+        "SQLModel",
+        "REST APIs",
+        "WebSockets",
+        "Chart.js",
+        "Jupyter Notebook",
+        "Pandas",
+        "NumPy",
+        "Matplotlib",
+        "PyTorch",
+        "Scikit-learn"
+      ]
+    },
+    {
+      "id": "embedded",
+      "label": "Embedded & Hardware",
+      "items": [
+        "ESP32-S3",
+        "NXP FRDM-K64F (ARM Cortex-M4)",
+        "Raspberry Pi",
+        "FreeRTOS",
+        "UART / I2C / SPI",
+        "Sensors & actuators",
+        "Motor & servo control",
+        "Soldering & wiring",
+        "Power supplies (AC-to-DC)",
+        "Circuit testing",
+        "PCB design (basics)",
+        "Multimeter",
+        "Oscilloscope"
+      ]
+    },
+    {
+      "id": "network",
+      "label": "Networking & Security",
+      "items": [
+        "TCP/IP",
+        "VLANs",
+        "Inter-VLAN routing",
+        "DNS / DHCPv4/v6",
+        "IP addressing & subnetting",
+        "HSRP / GLBP",
+        "VPN",
+        "Firewalls",
+        "Wi-Fi troubleshooting",
+        "Ethernet cabling (T568B, RJ-45 & Keystone jacks)",
+        "Routers / modems / switches",
+        "Wireshark",
+        "Kali Linux",
+        "Nessus",
+        "VyOS",
+        "MFA",
+        "Network monitoring",
+        "CCNA (SRWE)"
+      ]
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud & DevOps",
+      "items": [
+        "Microsoft Azure (AZ-900)",
+        "AWS (basics)",
+        "Docker",
+        "Kubernetes",
+        "Linux (Ubuntu / Kali)",
+        "CI/CD basics",
+        "Git"
+      ]
+    },
+    {
+      "id": "it",
+      "label": "IT & Systems",
+      "items": [
+        "Windows / macOS / Linux",
+        "macOS diagnostics (Recovery & Terminal)",
+        "Windows hardware diagnostics",
+        "BIOS / UEFI",
+        "OS setup, backups & clean reinstalls",
+        "Microsoft 365",
+        "Active Directory",
+        "Group Policy",
+        "Windows Server",
+        "Ticketing systems",
+        "VoIP"
+      ]
+    },
+    {
+      "id": "remote",
+      "label": "Remote Support",
+      "items": [
+        "RDP",
+        "TeamViewer",
+        "RealVNC",
+        "VPN clients"
+      ]
+    },
+    {
+      "id": "cad-tools",
+      "label": "CAD & Tools",
+      "items": [
+        "Autodesk Fusion",
+        "SolidWorks",
+        "AutoCAD",
+        "Visual Studio Code",
+        "MCUXpresso IDE",
+        "Cisco Packet Tracer"
+      ]
+    }
   ]
 }

@@ -19,6 +19,115 @@
 
   const { $, el, clamp, lerp, prefersReducedMotion, isTouch, isMobileLayout } = AP.util;
 
+  /* Portrait phone: show rotate prompt (and optional portrait desktop fallback).
+     Landscape phone: show the FULL workbench desk scene (CRT, keyboard, tower). */
+  const isPortraitPhone = () =>
+    window.innerWidth < 768 && window.matchMedia('(orientation: portrait)').matches;
+  const isLandscapePhone = () =>
+    window.matchMedia('(orientation: landscape)').matches &&
+    (window.innerHeight <= 560 || (isTouch() && window.innerWidth < 1024));
+
+  let portraitDismissed = false;
+  let autoZoomedForPortrait = false;
+  let rotateOverlay = null;
+
+  /* --- Interactive desk props (lamp, Web Audio speaker) ------------------- */
+  let lampOff = false;
+  let soundOn = true;
+  let audioCtx = null;
+  let toastEl = null;
+  let toastTimer = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  /* Unlock Web Audio cleanly on the first user gesture (e.g. clicking START
+     or pressing a key) so there are zero browser autoplay warnings. */
+  function unlockAudio() {
+    if (soundOn) ensureAudio();
+    document.removeEventListener('pointerdown', unlockAudio);
+    document.removeEventListener('keydown', unlockAudio);
+  }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  document.addEventListener('keydown', unlockAudio);
+
+  function playTone(freq, duration = 0.045, type = 'square', gainVal = 0.035, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
+  function playSfx(kind) {
+    if (!soundOn && kind !== 'sound-on' && kind !== 'sound-off') return;
+    if (kind === 'sound-on') {
+      playTone(660, 0.055, 'square', 0.032, 0);
+      playTone(990, 0.07, 'square', 0.032, 0.055);
+    } else if (kind === 'sound-off') {
+      playTone(520, 0.045, 'triangle', 0.03, 0);
+      playTone(300, 0.06, 'triangle', 0.025, 0.045);
+    } else if (kind === 'lamp') {
+      playTone(lampOff ? 240 : 420, 0.032, 'triangle', 0.04, 0);
+    } else {
+      playTone(880, 0.018, 'triangle', 0.024, 0);
+    }
+  }
+
+  function showToast(text, anchorBtn) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    if (anchorBtn) {
+      const l = parseFloat(anchorBtn.style.left) || 50;
+      const w = parseFloat(anchorBtn.style.width) || 0;
+      const t = parseFloat(anchorBtn.style.top) || 50;
+      toastEl.style.left = `${clamp(l + w / 2, 12, 88).toFixed(2)}%`;
+      toastEl.style.top = `${clamp(t - 2, 8, 86).toFixed(2)}%`;
+    }
+    toastEl.classList.add('is-shown');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 1600);
+  }
+
+  function handleAction(action, btn) {
+    if (action === 'lamp') {
+      lampOff = !lampOff;
+      if (stage) stage.classList.toggle('is-lamp-off', lampOff);
+      btn.setAttribute('aria-pressed', String(lampOff));
+      const lbl = btn.querySelector('.hotspot__label');
+      if (lbl) lbl.textContent = lampOff ? 'Lamp: OFF' : 'Lamp: ON';
+      playSfx('lamp');
+      showToast(lampOff ? 'LAMP OFF' : 'LAMP ON', btn);
+      return;
+    }
+
+    if (action === 'sound') {
+      soundOn = !soundOn;
+      btn.setAttribute('aria-pressed', String(soundOn));
+      const lbl = btn.querySelector('.hotspot__label');
+      if (lbl) lbl.textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
+      playSfx(soundOn ? 'sound-on' : 'sound-off');
+      showToast(soundOn ? 'SOUND ON' : 'SOUND OFF', btn);
+    }
+  }
+
   /* How far the scene drifts with the pointer, as a percentage of the stage.
      The stage is drawn OVERSCAN% larger than it needs to be, and the drift is
      capped at half of that, so the photo's edges can never come into view. */
@@ -175,18 +284,19 @@
   }
 
   function buildHotspot(spot) {
-    /* Geometry for the decorative objects is measured and kept in the manifest,
-       but nothing is drawn for them yet — a disabled button that announces
-       itself to a screen reader and then does nothing is worse than no button.
-       The mouse easter egg in TODO.md is where this becomes useful. */
-    if (!spot.target) return null;
+    if (!spot.target && !spot.action) return null;
+
+    const dataset = {};
+    if (spot.target) dataset.target = spot.target;
+    if (spot.action) dataset.action = spot.action;
 
     /* A real <button>: keyboard focus, Enter/Space and screen-reader semantics
        all come free, which a clickable <div> would have to reimplement badly. */
     const node = el('button', {
       type: 'button',
       class: `hotspot hotspot--${spot.id}`,
-      dataset: { target: spot.target },
+      dataset,
+      'aria-pressed': spot.action ? String(spot.action === 'sound' ? soundOn : false) : null,
       'aria-label': spot.hint ? `${spot.label} — ${spot.hint}` : spot.label,
     }, [
       el('span', { class: 'hotspot__ring', 'aria-hidden': 'true' }),
@@ -201,17 +311,25 @@
 
     geom = images.screen;
 
-    /* Hotspots go in BEFORE the screen so the screen paints on top of the
-       monitor hotspot: the hotspot then only catches the bezel around the
-       glass, and the nav buttons on the glass stay clickable. */
+    toastEl = el('div', {
+      class: 'scene__toast',
+      role: 'status',
+      'aria-live': 'polite',
+    });
+
+    /* Dim layer sits BEFORE the screen so turning the room lamp off dims the
+       desk while keeping the CRT monitor screen bright and readable. Hotspots
+       also go before the screen so the monitor hotspot only catches the bezel. */
     stage = el('div', { class: 'scene__stage' }, [
       AP.content.image('desk', { eager: true, class: 'scene__photo' }),
       el('div', { class: 'scene__lamp', 'aria-hidden': 'true' }),
+      el('div', { class: 'scene__dim', 'aria-hidden': 'true' }),
       buildClock(images.clock),
       el('div', { class: 'scene__hotspots' },
         images.hotspots.items.map(buildHotspot)
       ),
       buildScreen(geom),
+      toastEl,
     ]);
 
     /* Aspect ratio drives the cover sizing in CSS; the lamp position drives
@@ -235,7 +353,7 @@
     const contained = photo.fit === 'contain';
     sceneEl.classList.toggle('is-contained', contained);
 
-    sceneEl.replaceChildren(
+    sceneEl.replaceChildren(...[
       contained
         ? el('img', {
             class: 'scene__backdrop', src: photo.src, alt: '',
@@ -247,14 +365,140 @@
       /* Photo credit, if the manifest carries one. Kept small and out of the
          way, but on the page rather than only in the README — the photograph
          is the first thing a visitor sees and it is not Anuj's. */
-      photo.credit ? el('p', { class: 'scene__credit', text: photo.credit }) : null
-    );
+      photo.credit ? el('p', { class: 'scene__credit', text: photo.credit }) : null,
+    ].filter(Boolean));
 
     /* The miniature desktop is scaled to the screen box, which is a fraction
        of the viewport, so it has to be re-fitted whenever that changes. */
+    buildRotateOverlay();
     frameScene();
     fitPreview();
-    window.addEventListener('resize', () => { frameScene(); fitPreview(); });
+
+    const onViewportChange = () => {
+      syncOrientationMode();
+    };
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationchange', onViewportChange);
+  }
+
+  /* Retro rotate-phone overlay shown only on portrait phones (< 768px). */
+  function buildRotateOverlay() {
+    if (rotateOverlay) return;
+    const svg =
+      '<svg class="rotate-card__icon" viewBox="0 0 48 48" aria-hidden="true">' +
+      '<rect x="14" y="6" width="20" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
+      '<line x1="21" y1="35" x2="27" y2="35" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M38 18a14 14 0 0 1 2 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<polyline points="37,29 40,33 43,28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+
+    const iconWrap = el('div', { class: 'rotate-card__glyph', 'aria-hidden': 'true' });
+    iconWrap.innerHTML = svg;
+
+    const continueBtn = el('button', {
+      type: 'button',
+      class: 'rotate-card__btn',
+      text: 'Continue in portrait anyway',
+      onclick: () => {
+        portraitDismissed = true;
+        if (rotateOverlay) rotateOverlay.hidden = true;
+      },
+    });
+
+    rotateOverlay = el('div', {
+      class: 'rotate-overlay',
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-label': 'Rotate device for best experience',
+      hidden: true,
+    }, [
+      el('div', { class: 'rotate-card' }, [
+        el('div', { class: 'rotate-card__bar' }, [
+          el('span', { class: 'rotate-card__title', text: 'Display Notice' }),
+        ]),
+        el('div', { class: 'rotate-card__body' }, [
+          iconWrap,
+          el('p', {
+            class: 'rotate-card__msg',
+            text: 'Rotate your phone sideways for the full desk experience',
+          }),
+          continueBtn,
+        ]),
+      ]),
+    ]);
+
+    $('#scene').append(rotateOverlay);
+  }
+
+  /* Switch smoothly between portrait-phone mode (rotate prompt + optional
+     portrait desktop) and landscape/desktop mode (full workbench desk scene). */
+  function syncOrientationMode() {
+    if (!stage) return;
+
+    if (isPortraitPhone()) {
+      if (rotateOverlay) rotateOverlay.hidden = portraitDismissed;
+      if (!zoomed) enterPortraitOS();
+      else fitPreview();
+      return;
+    }
+
+    /* Rotated to landscape (or wide desktop): hide rotate overlay immediately. */
+    if (rotateOverlay) rotateOverlay.hidden = true;
+
+    /* If we were only zoomed in because of portrait fallback, pull cleanly
+       back out so the visitor immediately sees the full desk scene! */
+    if (autoZoomedForPortrait) {
+      autoZoomedForPortrait = false;
+      zoomed = false;
+      pushing = false;
+      deactivatePreview();
+      document.body.dataset.stage = 'scene';
+      stage.classList.remove('is-animating');
+      stage.style.setProperty('--zoom', '1');
+      stage.style.setProperty('--tx', '0%');
+      stage.style.setProperty('--ty', '0%');
+      stage.style.setProperty('--px', '0%');
+      stage.style.setProperty('--py', '0%');
+      stage.style.setProperty('--focus', '0%');
+      if (screenEl && geom.corners) {
+        screenEl.style.clipPath =
+          `polygon(${geom.corners.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
+      }
+      if (skewEl) skewEl.style.transform = `skewY(${geom.skewDeg || 0}deg)`;
+    }
+
+    frameScene();
+    fitPreview();
+  }
+
+  /* On portrait phones (< 768px & portrait), open the OS desktop directly at
+     1:1 scale behind the rotate prompt so tapping "Continue in portrait anyway"
+     reveals a ready-to-use mobile desktop immediately. */
+  function enterPortraitOS(target = null) {
+    autoZoomedForPortrait = true;
+    pushing = true;
+    zoomed = true;
+    stopParallax();
+
+    if (stage) {
+      stage.classList.remove('is-animating');
+      stage.style.setProperty('--zoom', '1');
+      stage.style.setProperty('--tx', '0%');
+      stage.style.setProperty('--ty', '0%');
+      stage.style.setProperty('--px', '0%');
+      stage.style.setProperty('--py', '0%');
+      stage.style.setProperty('--focus', '0%');
+    }
+    if (screenEl) screenEl.style.clipPath = 'none';
+    if (skewEl) {
+      skewEl.style.transform = 'none';
+      skewEl.style.top = '0%';
+      skewEl.style.height = '100%';
+    }
+
+    document.body.dataset.stage = 'os';
+    fitPreview();
+    activatePreview(target);
   }
 
   /* Decide how the photo is framed when it is cropped to fill the viewport.
@@ -266,7 +510,7 @@
      height, then clamp so the photo still reaches every edge. Whatever the
      window, the monitor is whole and as much desk as will fit sits under it. */
   function frameScene() {
-    if (!stage || zoomed || pushing) return;
+    if (!stage || zoomed || pushing || isPortraitPhone()) return;
 
     const H = stage.offsetHeight;          /* layout height, before transforms */
     const vh = window.innerHeight;
@@ -408,7 +652,8 @@
   /* Back out to the desk. The desktop is put to sleep rather than destroyed,
      so coming back in is instant. */
   function cameraPullOut() {
-    if (!zoomed) return;
+    if (!zoomed || isPortraitPhone()) return;
+    autoZoomedForPortrait = false;
     zoomed = false;
     pushing = false;
     deactivatePreview();
@@ -427,20 +672,33 @@
   /* --- Wiring ------------------------------------------------------------- */
 
   function onActivate(e) {
-    /* Once the camera is in, anywhere OUTSIDE the screen is the way back out —
-       the desktop itself swallows its own clicks, so this cannot fire from
-       inside a window. */
+    if (e.target.closest && e.target.closest('.rotate-overlay')) return;
+
+    /* Once the camera is in, anywhere OUTSIDE the screen is the way back out.
+       Use composedPath() in addition to closest(): if a click inside the
+       desktop removes the clicked element (like a window's X close button),
+       e.target is detached by the time the event bubbles here, so
+       e.target.closest('.scene__screen') would wrongly return null. */
     if (zoomed) {
-      if (!e.target.closest('.scene__screen')) cameraPullOut();
+      const insideScreen =
+        (screenEl && e.composedPath().includes(screenEl)) ||
+        Boolean(e.target.closest && e.target.closest('.scene__screen'));
+      if (!insideScreen) cameraPullOut();
+      return;
+    }
+
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn && !actionBtn.disabled && actionBtn.dataset.action) {
+      handleAction(actionBtn.dataset.action, actionBtn);
       return;
     }
 
     const btn = e.target.closest('[data-target]');
-    if (!btn || btn.disabled) return;
+    if (!btn || btn.disabled || !btn.dataset.target) return;
 
     const targetName = btn.dataset.target;
-    if (!targetName) return;
 
+    playSfx('click');
     cameraPush(() => activatePreview(targetName === 'os' ? null : targetName));
   }
 
@@ -449,19 +707,37 @@
 
     $('#scene').addEventListener('click', onActivate);
 
-    /* Escape backs out of the desktop, the same as clicking the desk. */
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && zoomed) cameraPullOut();
+    /* Subtle retro click SFX on UI buttons when the visitor turns sound ON. */
+    document.addEventListener('click', (e) => {
+      if (!soundOn) return;
+      if (e.target.closest('[data-action]')) return;
+      if (e.target.closest('button, a.btn-link, summary')) playSfx('click');
     });
 
-    startParallax();
+    /* Escape backs out of the desktop, the same as clicking the desk. */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && zoomed && !isPortraitPhone()) cameraPullOut();
+    });
 
     $('#scene').classList.add('is-active');
+
+    if (isPortraitPhone()) {
+      if (rotateOverlay) rotateOverlay.hidden = portraitDismissed;
+      enterPortraitOS();
+      return;
+    }
+
+    startParallax();
   }
 
   /* Used by ?nointro=os to land straight on the desktop, skipping the camera
      move. Deep links into a specific window (TODO.md) will come through here. */
   function skipToOS(target = null) {
+    if (isPortraitPhone()) {
+      if (rotateOverlay) rotateOverlay.hidden = portraitDismissed;
+      enterPortraitOS(target);
+      return;
+    }
     /* Same arrival as the camera push, without the move. */
     pushing = true;
     stopParallax();

@@ -11,24 +11,24 @@
    --------------------------------------------------------------------------- */
 
 .os-shell {
-  /* Chrome: warm grey with a bevel above and below every raised edge. */
-  --ui:        #cfc8b8;
-  --ui-hi:     #efeade;   /* bevel light source, top-left */
-  --ui-lo:     #7a7365;   /* bevel shadow, bottom-right */
-  --ui-line:   #5d5749;
+  /* Classic Windows 95 cool silver-lavender chrome with crisp 3D bevels. */
+  --ui:        #c8cce2;
+  --ui-hi:     #f4f6ff;   /* bevel light source, top-left */
+  --ui-lo:     #6c7296;   /* bevel shadow, bottom-right */
+  --ui-line:   #242a4a;
 
-  --paper:     #f5f2e9;   /* window body */
-  --ink:       #17140f;
-  --ink-dim:   #5c5446;
+  --paper:     #f7f8fd;   /* window body */
+  --ink:       #14182b;
+  --ink-dim:   #4d5473;
 
-  --bar:       linear-gradient(180deg, #c8802f 0%, #a05f22 100%);
-  --bar-idle:  linear-gradient(180deg, #a49c8c 0%, #8b8474 100%);
-  --bar-ink:   #fffaf0;
+  --bar:       linear-gradient(90deg, #162a84 0%, #3d5cc6 100%);
+  --bar-idle:  linear-gradient(90deg, #777c96 0%, #989db5 100%);
+  --bar-ink:   #ffffff;
 
-  --desk:      #1d4f52;   /* the teal every machine of this era shipped with */
-  --desk-deep: #123437;
+  --desk:      #657ae0;   /* Win95 cloud sky blue */
+  --desk-deep: #4e63cc;
 
-  --sel:       #c8802f;
+  --sel:       #1d3699;
 
   position: absolute;
   inset: 0;
@@ -50,40 +50,49 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(120% 100% at 22% 8%, rgba(255, 255, 255, 0.07), transparent 60%),
-    linear-gradient(160deg, var(--desk) 0%, var(--desk-deep) 100%);
+    url('../assets/img/win95-clouds.svg?v=3') center / cover no-repeat,
+    linear-gradient(180deg, #6275e2 0%, #8395ee 100%);
+  image-rendering: pixelated;
 }
 
-/* Wraps into a second column rather than running off the bottom. A desktop
-   fills downward first and then sideways, which is what every one of these
-   did. */
+/* Classic Win95 2-column desktop icon grid on the left, matching the retro
+   cloud desktop layout. */
 .os-icons {
   position: absolute;
-  inset: 10px auto 10px 10px;
+  inset: 14px 14px 14px 12px;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 2px 4px;
-  max-height: calc(100% - 20px);
+  display: grid;
+  grid-template-columns: repeat(2, 92px);
+  grid-auto-rows: max-content;
+  gap: 8px 6px;
   list-style: none;
+  pointer-events: none;
 }
 
-.os-icons > li { width: 86px; }
+.os-icons > li {
+  width: 92px;
+  pointer-events: auto;
+}
+
+.os-icon-item--recycle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 92px;
+}
 
 .os-icon {
   width: 100%;
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 6px 4px;
+  gap: 5px;
+  padding: 5px 4px;
   background: none;
   border: 1px dotted transparent;
-  color: #eaf3f2;
+  color: #ffffff;
   font-family: var(--f-mono);
   font-size: 11px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-align: center;
   cursor: pointer;
 }
@@ -91,36 +100,51 @@
 .os-icon__glyph {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  font-size: 18px;
-  color: #23302f;
-  background: var(--ui);
-  border: 2px solid;
-  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(1px 2px 0 rgba(16, 22, 54, 0.55));
+}
+
+.px-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.win__icon,
+.os-task__icon,
+.os-start__glyph,
+.os-menu__glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 
 .os-icon__label {
-  /* A dark halo so the label stays legible whatever it sits on. */
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75), 0 0 4px rgba(0, 0, 0, 0.5);
+  /* Crisp white Win95 desktop label with hard dark shadow over the clouds. */
+  padding: 1px 3px;
+  text-shadow: 1px 1px 0 rgba(14, 18, 48, 0.92), 0 0 3px rgba(14, 18, 48, 0.65);
 }
 
 .os-icon:hover,
 .os-icon:focus-visible {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.75);
   outline: none;
 }
 
 .os-icon:hover .os-icon__label,
 .os-icon:focus-visible .os-icon__label {
   background: var(--sel);
-  color: #17140f;
+  color: #ffffff;
   text-shadow: none;
 }
 
 .os-windows {
   position: absolute;
-  inset: 0 0 0 116px;   /* the icon column is not a drop zone */
+  inset: 0 0 0 206px;   /* leave both desktop icon columns visible */
 }
 
 /* =========================================================================
@@ -131,8 +155,8 @@
   position: absolute;
   display: grid;
   grid-template-rows: auto 1fr;
-  min-width: 260px;
-  min-height: 140px;
+  min-width: 280px;
+  min-height: 180px;
   background: var(--ui);
   border: 2px solid;
   border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
@@ -142,7 +166,56 @@
 
 .win[data-state="min"] { display: none; }
 .win[data-state="max"] { box-shadow: none; }
-.win.is-dragging { user-select: none; }
+.win.is-dragging,
+.win.is-resizing { user-select: none; }
+.win.is-resizing .win__body { pointer-events: none; }
+
+/* 8-direction resize handles along edges and corners. */
+.win__resize {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+
+.win[data-state="max"] .win__resize { display: none; }
+
+.win__resize--n  { top: -2px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.win__resize--s  { bottom: -2px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.win__resize--e  { right: -2px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.win__resize--w  { left: -2px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.win__resize--ne { top: -2px; right: -2px; width: 14px; height: 14px; cursor: nesw-resize; }
+.win__resize--nw { top: -2px; left: -2px; width: 14px; height: 14px; cursor: nwse-resize; }
+.win__resize--sw { bottom: -2px; left: -2px; width: 14px; height: 14px; cursor: nesw-resize; }
+.win__resize--se {
+  bottom: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+
+/* Classic retro Win95 diagonal resize grip lines in the bottom-right corner. */
+.win__resize--se::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 0 40%,
+    var(--ui-hi) 40% 48%,
+    var(--ui-lo) 48% 56%,
+    transparent 56% 64%,
+    var(--ui-hi) 64% 72%,
+    var(--ui-lo) 72% 80%,
+    transparent 80% 88%,
+    var(--ui-hi) 88% 94%,
+    var(--ui-lo) 94% 100%
+  );
+}
 
 .win__bar {
   display: flex;
@@ -200,6 +273,8 @@
 
 .win__body {
   margin: 0 2px 2px;
+  min-width: 0;
+  min-height: 0;
   background: var(--paper);
   border: 2px solid;
   border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);  /* inset */
@@ -219,7 +294,7 @@
   padding: 4px 6px;
   background: var(--ui);
   border-top: 2px solid var(--ui-hi);
-  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 -1px 0 var(--ui-line), 0 -2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .os-start,
@@ -228,19 +303,19 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
+  padding: 4px 10px;
   background: var(--ui);
   border: 2px solid;
   border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  box-shadow: 1px 1px 0 var(--ui-line);
   color: var(--ink);
   font-family: var(--f-mono);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
   cursor: pointer;
 }
 
 .os-start { font-weight: 700; flex: 0 0 auto; }
-.os-start__glyph { font-size: 13px; color: var(--sel); }
 
 .os-tasks {
   flex: 1 1 auto;
@@ -267,7 +342,8 @@
 .os-start:active,
 .os-tray__btn:active {
   border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
-  background: #c2bbac;
+  box-shadow: none;
+  background: #dce0f4;
 }
 
 .os-tray {
@@ -283,9 +359,27 @@
 .os-tray__btn { padding: 2px 6px; font-size: 10px; }
 
 .os-clock {
+  font-family: var(--f-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  padding: 0 4px;
+  padding: 2px 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.os-clock:hover,
+.os-clock:focus-visible {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: var(--ui-lo);
+  outline: none;
+}
+
+.os-clock.is-open {
+  background: var(--sel);
+  color: #ffffff;
+  border-color: var(--ui-line);
 }
 
 /* =========================================================================
@@ -449,7 +543,7 @@
 
 .chip {
   padding: 3px 8px;
-  background: #e6e1d3;
+  background: #e2e6f7;
   border: 1px solid var(--ui-lo);
   font-size: 11px;
   letter-spacing: 0.03em;
@@ -491,7 +585,7 @@
   align-items: flex-start;
   text-align: left;
   padding: 10px;
-  background: #ece7da;
+  background: #e8ebf8;
   border: 2px solid;
   border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
   cursor: pointer;
@@ -499,7 +593,7 @@
   color: var(--ink);
 }
 
-.card:hover { background: #f6f1e4; border-color: var(--sel); }
+.card:hover { background: #f2f4fc; border-color: var(--sel); }
 .card:active { border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo); }
 
 .card__thumb {
@@ -594,9 +688,61 @@
   display: grid;
   grid-template-rows: 1fr auto;
   gap: 14px;
+  container-type: inline-size;
 }
 
-.home__main { align-self: center; }
+.home__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  align-self: center;
+  min-width: 0;
+}
+
+.home__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.home__media {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.home__cat {
+  display: block;
+  width: 122px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  padding: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  mix-blend-mode: multiply;
+  filter: brightness(1.045) contrast(1.04);
+}
+
+@container (max-width: 470px) {
+  .home__hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .home__cat {
+    width: 96px;
+  }
+}
 
 .home__greeting {
   font-size: 12px;
@@ -615,7 +761,7 @@
 
 .home__role {
   font-size: 15px;
-  color: #a05f22;
+  color: #1d3699;
   letter-spacing: 0.02em;
 }
 
@@ -676,15 +822,15 @@
    top and its corners are cut off by the clip — anything flush to an edge
    loses a piece of itself. */
 .os-preview .win {
-  left: 9%;
-  top: 13%;
-  width: 77%;
-  height: 63%;
+  left: 8%;
+  top: 14%;
+  width: 70%;
+  height: 56%;
 }
 
 .os-preview .os-icons {
-  left: 4%;
-  top: 5%;
+  left: 12px;
+  top: 14px;
 }
 
 .home__greeting {
@@ -948,7 +1094,61 @@
   min-height: 0;
 }
 
+.resume__header {
+  display: grid;
+  gap: 8px;
+}
+
+.resume__hint {
+  font-size: 11px;
+  color: var(--ink-dim);
+  letter-spacing: 0.02em;
+}
+
+.resume__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.resume__tabs,
+.resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.resume__tab {
+  padding: 5px 10px;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.resume__tab:hover { background: #dce0f4; }
+
+.resume__tab.is-active {
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  background: var(--sel);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.resume__host {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
 .resume__viewer {
+  display: block;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -979,8 +1179,8 @@
   flex: 0 0 26px;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, #a05f22, #6d3f16);
-  color: #fffaf0;
+  background: linear-gradient(180deg, #162a84, #3d5cc6);
+  color: #ffffff;
 }
 
 .os-menu__rail span {
@@ -1030,4 +1230,192 @@
   margin: 4px 6px;
   border-top: 1px solid var(--ui-lo);
   border-bottom: 1px solid var(--ui-hi);
+}
+
+/* --- Retro Terminal Window ------------------------------------------------- */
+
+.win[data-win="terminal"] .win__body {
+  padding: 0;
+  background: #020804;
+  overflow: hidden;
+}
+
+.term {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: radial-gradient(95% 85% at 50% 45%, #051309 0%, #020804 65%, #000000 100%);
+  color: #5ef285;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-shadow: 0 0 6px rgba(94, 242, 133, 0.36);
+  cursor: text;
+}
+
+.term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+}
+
+.term__out {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 6px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term__line {
+  margin: 0;
+  font-family: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #5ef285;
+}
+
+.term__line--head { color: #8affaa; }
+.term__line--cmd  { color: #a7ffbf; }
+.term__line--dim  { color: #38a857; text-shadow: none; }
+
+.term__form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(46, 163, 78, 0.38);
+  background: rgba(2, 10, 5, 0.72);
+}
+
+.term__prompt {
+  flex: 0 0 auto;
+  color: #8affaa;
+  font-weight: 700;
+}
+
+.term__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #8affaa;
+  caret-color: #5ef285;
+  font-family: inherit;
+  font-size: inherit;
+  text-shadow: 0 0 6px rgba(94, 242, 133, 0.4);
+}
+
+/* --- Taskbar Calendar Popup ------------------------------------------------ */
+
+.os-cal {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 4;
+  width: min(236px, calc(100% - 12px));
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35), 0 14px 28px -12px rgba(0, 0, 0, 0.75);
+  color: var(--ink);
+  font-family: var(--f-mono);
+}
+
+.os-cal[hidden] { display: none; }
+
+.os-cal__bar {
+  margin: 2px;
+  padding: 3px 7px;
+  background: var(--bar);
+  color: var(--bar-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.os-cal__body {
+  margin: 0 2px 2px;
+  padding: 8px;
+  background: var(--paper);
+  border: 2px solid;
+  border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo);
+  display: grid;
+  gap: 7px;
+}
+
+.os-cal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.os-cal__month {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: var(--ink);
+}
+
+.os-cal__arrow {
+  width: 22px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--ui);
+  border: 2px solid;
+  border-color: var(--ui-hi) var(--ui-lo) var(--ui-lo) var(--ui-hi);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.os-cal__arrow:hover { background: #dce0f4; }
+.os-cal__arrow:active { border-color: var(--ui-lo) var(--ui-hi) var(--ui-hi) var(--ui-lo); }
+
+.os-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.os-cal__dow {
+  padding: 2px 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.16);
+  margin-bottom: 2px;
+}
+
+.os-cal__day {
+  padding: 3px 0;
+  color: var(--ink);
+}
+
+.os-cal__day.is-today {
+  background: var(--sel);
+  color: #ffffff;
+  font-weight: 700;
 }

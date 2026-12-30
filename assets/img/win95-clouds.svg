@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d72db"/>
+      <stop offset="45%" stop-color="#6c80e3"/>
+      <stop offset="85%" stop-color="#7f91ea"/>
+      <stop offset="100%" stop-color="#8b9ced"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky base -->
+  <rect width="320" height="200" fill="url(#sky)"/>
+
+  <!-- Subtle dithered horizontal CRT bands -->
+  <g fill="#7589e8" opacity="0.32">
+    <rect x="0" y="14" width="320" height="2"/>
+    <rect x="0" y="34" width="320" height="2"/>
+    <rect x="0" y="56" width="320" height="2"/>
+    <rect x="0" y="80" width="320" height="2"/>
+    <rect x="0" y="106" width="320" height="2"/>
+    <rect x="0" y="134" width="320" height="2"/>
+    <rect x="0" y="164" width="320" height="2"/>
+  </g>
+
+  <!-- Cloud 1: Top-right sweeping cloud bank -->
+  <g>
+    <rect x="218" y="34" width="102" height="12" fill="#99a8e8"/>
+    <rect x="208" y="38" width="112" height="10" fill="#8f9fe5"/>
+    <rect x="232" y="46" width="88" height="8" fill="#8495e0"/>
+    <rect x="244" y="16" width="76" height="20" fill="#c7d1f6"/>
+    <rect x="228" y="24" width="92" height="16" fill="#c7d1f6"/>
+    <rect x="212" y="30" width="108" height="10" fill="#b7c3f2"/>
+    <rect x="266" y="4" width="54" height="14" fill="#edf1fd"/>
+    <rect x="256" y="10" width="64" height="14" fill="#f7f9ff"/>
+    <rect x="242" y="18" width="78" height="14" fill="#ffffff"/>
+    <rect x="226" y="26" width="94" height="10" fill="#f2f5fe"/>
+    <rect x="216" y="32" width="46" height="6" fill="#e2e7fb"/>
+    <rect x="282" y="0" width="38" height="8" fill="#ffffff"/>
+    <rect x="272" y="6" width="24" height="6" fill="#ffffff"/>
+  </g>
+
+  <!-- Cloud 2: Center hero cloud -->
+  <g>
+    <rect x="86" y="92" width="128" height="12" fill="#8b9ce2"/>
+    <rect x="74" y="96" width="144" height="10" fill="#8192de"/>
+    <rect x="96" y="102" width="106" height="8" fill="#7789d9"/>
+    <rect x="114" y="64" width="62" height="28" fill="#c6d0f5"/>
+    <rect x="98" y="72" width="94" height="24" fill="#c6d0f5"/>
+    <rect x="82" y="82" width="126" height="16" fill="#b6c2f0"/>
+    <rect x="148" y="60" width="42" height="24" fill="#cdd6f7"/>
+    <rect x="128" y="56" width="28" height="10" fill="#ffffff"/>
+    <rect x="120" y="60" width="42" height="12" fill="#ffffff"/>
+    <rect x="156" y="64" width="28" height="12" fill="#f5f7ff"/>
+    <rect x="104" y="70" width="84" height="14" fill="#ffffff"/>
+    <rect x="92" y="78" width="104" height="12" fill="#f2f5fe"/>
+    <rect x="84" y="86" width="114" height="8" fill="#dce3fa"/>
+    <rect x="112" y="88" width="64" height="6" fill="#e8edfc"/>
+    <rect x="134" y="52" width="14" height="4" fill="#eef2fe"/>
+    <rect x="162" y="60" width="14" height="4" fill="#e5eafb"/>
+    <rect x="76" y="92" width="14" height="4" fill="#b9c5f0"/>
+    <rect x="204" y="90" width="14" height="6" fill="#b9c5f0"/>
+  </g>
+
+  <!-- Cloud 3: Lower-right cloud bank -->
+  <g>
+    <rect x="148" y="156" width="172" height="18" fill="#899ae0"/>
+    <rect x="134" y="164" width="186" height="18" fill="#95a5e6"/>
+    <rect x="120" y="176" width="200" height="24" fill="#a8b6ec"/>
+    <rect x="184" y="124" width="76" height="32" fill="#c8d2f6"/>
+    <rect x="166" y="136" width="124" height="24" fill="#c8d2f6"/>
+    <rect x="258" y="114" width="62" height="44" fill="#cfd8f8"/>
+    <rect x="148" y="148" width="172" height="20" fill="#bcc8f3"/>
+    <rect x="200" y="114" width="32" height="10" fill="#ffffff"/>
+    <rect x="190" y="120" width="54" height="14" fill="#ffffff"/>
+    <rect x="274" y="102" width="46" height="16" fill="#ffffff"/>
+    <rect x="262" y="110" width="58" height="18" fill="#f7f9ff"/>
+    <rect x="174" y="132" width="146" height="18" fill="#ffffff"/>
+    <rect x="158" y="144" width="162" height="14" fill="#eef2fe"/>
+    <rect x="142" y="156" width="178" height="12" fill="#dbe2fa"/>
+    <rect x="128" y="168" width="192" height="14" fill="#cbd4f6"/>
+    <rect x="164" y="176" width="156" height="24" fill="#e6ecfc"/>
+    <rect x="208" y="110" width="16" height="4" fill="#eff3fe"/>
+    <rect x="286" y="96" width="22" height="6" fill="#eef2fe"/>
+    <rect x="296" y="92" width="14" height="4" fill="#dce3fa"/>
+  </g>
+
+  <!-- Cloud 4: Bottom-center small puff -->
+  <g>
+    <rect x="108" y="174" width="68" height="10" fill="#95a5e6"/>
+    <rect x="118" y="164" width="44" height="12" fill="#cfd8f8"/>
+    <rect x="128" y="158" width="22" height="8" fill="#ffffff"/>
+    <rect x="120" y="164" width="38" height="8" fill="#f4f6ff"/>
+    <rect x="112" y="170" width="56" height="6" fill="#e1e7fb"/>
+  </g>
+
+  <!-- Cloud 5: Distant small left wisp -->
+  <g opacity="0.85">
+    <rect x="12" y="132" width="44" height="6" fill="#9aa9e8"/>
+    <rect x="20" y="126" width="28" height="6" fill="#d0d9f8"/>
+    <rect x="26" y="122" width="14" height="6" fill="#f2f5fe"/>
+  </g>
+</svg>

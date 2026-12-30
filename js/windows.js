@@ -15,6 +15,8 @@
   'use strict';
 
   const { el, clamp } = AP.util;
+  const isPhone = () =>
+    window.innerWidth < 768 && window.matchMedia('(orientation: portrait)').matches;
 
   let surface = null;     /* .os-windows — where window nodes live */
   let taskList = null;    /* .os-tasks   — the taskbar's button strip */
@@ -30,8 +32,8 @@
 
   const NEW_AT = { x: 46, y: 34 };
   const CASCADE = 26;
-  const MIN_W = 260;
-  const MIN_H = 160;
+  const MIN_W = 280;
+  const MIN_H = 180;
 
   /* --- Stacking ----------------------------------------------------------- */
 
@@ -74,6 +76,14 @@
   };
 
   function place(node, spec) {
+    if (isPhone()) {
+      node.style.left = '0px';
+      node.style.top = '0px';
+      node.style.width = '100%';
+      node.style.height = '100%';
+      return;
+    }
+
     const bounds = { width: surface.offsetWidth, height: surface.offsetHeight };
     const w = Math.min(spec.w || 640, bounds.width - 24);
     const h = Math.min(spec.h || 440, bounds.height - 24);
@@ -101,6 +111,7 @@
     let dragging = false;
 
     handle.addEventListener('pointerdown', (e) => {
+      if (isPhone()) return;                          /* no dragging on mobile */
       if (e.button !== 0) return;
       if (e.target.closest('.win__btn')) return;      /* the controls are not a grip */
       if (node.dataset.state === 'max') return;       /* a maximised window does not move */
@@ -137,6 +148,89 @@
     };
     handle.addEventListener('pointerup', end);
     handle.addEventListener('pointercancel', end);
+  }
+
+  /* 8-direction edge + corner resizing, measured in the same unscaled desktop
+     coordinates as makeDraggable(). Bounded inside .os-windows so windows
+     never disappear off-screen or behind the taskbar. */
+  const RESIZE_DIRS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+  function makeResizable(id, node) {
+    for (const dir of RESIZE_DIRS) {
+      const grip = el('div', {
+        class: `win__resize win__resize--${dir}`,
+        'aria-hidden': 'true',
+      });
+
+      let resizing = false;
+      let startX = 0, startY = 0;
+      let startL = 0, startT = 0, startW = 0, startH = 0;
+
+      grip.addEventListener('pointerdown', (e) => {
+        if (isPhone() || node.dataset.state === 'max' || e.button !== 0) return;
+        e.stopPropagation();
+        focus(id);
+
+        resizing = true;
+        const k = scaleOf(surface);
+        startX = e.clientX / k;
+        startY = e.clientY / k;
+        startL = node.offsetLeft;
+        startT = node.offsetTop;
+        startW = node.offsetWidth;
+        startH = node.offsetHeight;
+
+        grip.setPointerCapture(e.pointerId);
+        node.classList.add('is-resizing');
+      });
+
+      grip.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        const k = scaleOf(surface);
+        const dx = e.clientX / k - startX;
+        const dy = e.clientY / k - startY;
+        const sw = surface.offsetWidth;
+        const sh = surface.offsetHeight;
+
+        let nextL = startL;
+        let nextT = startT;
+        let nextW = startW;
+        let nextH = startH;
+
+        if (dir.includes('e')) {
+          nextW = clamp(startW + dx, MIN_W, Math.max(MIN_W, sw - startL));
+        }
+        if (dir.includes('s')) {
+          nextH = clamp(startH + dy, MIN_H, Math.max(MIN_H, sh - startT));
+        }
+        if (dir.includes('w')) {
+          const maxL = startL + startW - MIN_W;
+          nextL = clamp(startL + dx, 0, maxL);
+          nextW = startL + startW - nextL;
+        }
+        if (dir.includes('n')) {
+          const maxT = startT + startH - MIN_H;
+          nextT = clamp(startT + dy, 0, maxT);
+          nextH = startT + startH - nextT;
+        }
+
+        node.style.left = `${Math.round(nextL)}px`;
+        node.style.top = `${Math.round(nextT)}px`;
+        node.style.width = `${Math.round(nextW)}px`;
+        node.style.height = `${Math.round(nextH)}px`;
+      });
+
+      const end = (e) => {
+        if (!resizing) return;
+        resizing = false;
+        node.classList.remove('is-resizing');
+        if (grip.hasPointerCapture(e.pointerId)) grip.releasePointerCapture(e.pointerId);
+      };
+      grip.addEventListener('pointerup', end);
+      grip.addEventListener('pointercancel', end);
+
+      node.append(grip);
+    }
   }
 
   /* --- Controls ----------------------------------------------------------- */
@@ -191,21 +285,25 @@
   /* --- Opening ------------------------------------------------------------ */
 
   function build(id, spec) {
+    const winIcon = el('span', { class: 'win__icon', 'aria-hidden': 'true' });
+    if (spec.iconSvg) winIcon.innerHTML = spec.iconSvg;
+    else winIcon.textContent = spec.icon || '▣';
+
     const bar = el('div', { class: 'win__bar' }, [
-      el('span', { class: 'win__icon', 'aria-hidden': 'true', text: spec.icon || '▣' }),
+      winIcon,
       el('span', { class: 'win__title', text: spec.title }),
       el('span', { class: 'win__btns' }, [
         el('button', {
           type: 'button', class: 'win__btn', 'aria-label': `Minimise ${spec.title}`,
-          onclick: () => minimize(id),
+          onclick: (e) => { e.stopPropagation(); minimize(id); },
         }, [el('span', { 'aria-hidden': 'true', text: '–' })]),
         el('button', {
           type: 'button', class: 'win__btn', 'aria-label': `Maximise ${spec.title}`,
-          onclick: () => toggleMax(id),
+          onclick: (e) => { e.stopPropagation(); toggleMax(id); },
         }, [el('span', { 'aria-hidden': 'true', text: '□' })]),
         el('button', {
           type: 'button', class: 'win__btn win__btn--close', 'aria-label': `Close ${spec.title}`,
-          onclick: () => close(id),
+          onclick: (e) => { e.stopPropagation(); close(id); },
         }, [el('span', { 'aria-hidden': 'true', text: '✕' })]),
       ]),
     ]);
@@ -228,11 +326,16 @@
     });
 
     makeDraggable(id, node, bar);
+    makeResizable(id, node);
     return { node, body };
   }
 
   function addTask(id, spec) {
     if (!taskList) return null;
+    const taskIcon = el('span', { class: 'os-task__icon', 'aria-hidden': 'true' });
+    if (spec.iconSvg) taskIcon.innerHTML = spec.iconSvg;
+    else taskIcon.textContent = spec.icon || '▣';
+
     const btn = el('button', {
       type: 'button',
       class: 'os-task',
@@ -245,7 +348,7 @@
         else focus(id);
       },
     }, [
-      el('span', { class: 'os-task__icon', 'aria-hidden': 'true', text: spec.icon || '▣' }),
+      taskIcon,
       el('span', { class: 'os-task__label', text: spec.title }),
     ]);
     taskList.append(btn);

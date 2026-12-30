@@ -1,21 +1,44 @@
 {
   "heading": "Music",
-  "intro": "PLACEHOLDER — rewrite this in your own words. Two or three sentences on what you listen to while you work, and whether it changes depending on what you're doing.",
-  "whileWorking": "PLACEHOLDER — what goes on when you're debugging at 2am versus when you're writing documentation.",
+  "intro": "I switch between quiet indie folk and upbeat hip-hop or pop depending on what I'm building. Soft acoustic tracks help me slow down and think clearly, while heavier beats keep my energy up when I'm grinding through longer sessions.",
+  "whileWorking": "Debugging at 2am calls for quiet, atmospheric tracks like Sufjan Stevens ('Mystery of Love', 'Fourth of July', 'Futile Devices') or Travis Scott ('Yosemite') to keep me calm and locked in. When I'm writing docs or wrapping up a build, I switch to upbeat Coldplay ('Paradise', 'Adventure of a Lifetime'), Drake, or Bruno Mars to keep things moving.",
   "genres": [
-    "PLACEHOLDER genre",
-    "PLACEHOLDER genre",
-    "PLACEHOLDER genre"
+    "Indie Folk",
+    "Hip-Hop",
+    "Alt-Pop / R&B",
+    "Mystery of Love",
+    "Fourth of July",
+    "Futile Devices",
+    "Yosemite",
+    "Paradise",
+    "Adventure of a Lifetime"
   ],
   "artists": [
-    { "name": "PLACEHOLDER artist", "note": "One line on why." },
-    { "name": "PLACEHOLDER artist", "note": "One line on why." },
-    { "name": "PLACEHOLDER artist", "note": "One line on why." }
+    {
+      "name": "Sufjan Stevens",
+      "note": "Quiet, thoughtful songs like \"Mystery of Love,\" \"Fourth of July,\" and \"Futile Devices\" that are unbeatable for late-night focus."
+    },
+    {
+      "name": "Travis Scott",
+      "note": "Smooth, chill atmosphere—especially \"Yosemite\"—that keeps a steady rhythm while I work."
+    },
+    {
+      "name": "Drake",
+      "note": "Easy background flow for everyday coding and getting into a groove."
+    },
+    {
+      "name": "Coldplay",
+      "note": "Big, upbeat energy on tracks like \"Paradise\" and \"Adventure of a Lifetime\" when I need a boost."
+    },
+    {
+      "name": "Bruno Mars",
+      "note": "Clean, catchy pop and R&B that makes wrapping up tasks feel effortless."
+    }
   ],
   "links": {
     "spotify": null,
     "appleMusic": null,
     "lastfm": null
   },
-  "note": "Every string in this file is a placeholder. Fill them in and the window updates — no code change."
+  "note": null
 }

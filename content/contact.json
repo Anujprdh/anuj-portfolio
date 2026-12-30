@@ -1,10 +1,10 @@
 {
   "heading": "Contact",
-  "intro": "Email is the fastest way to reach me.",
-  "availability": "Open to embedded systems, backend and IT roles in the Greater Toronto Area.",
+  "intro": "Email is the quickest way to reach me.",
+  "availability": "Looking for embedded systems, backend, and IT jobs in the Greater Toronto Area.",
   "form": {
     "enabled": true,
     "endpoint": "PLACEHOLDER_FORMSPREE_ENDPOINT",
-    "note": "The form posts to Formspree once the endpoint is filled in."
+    "note": null
   }
 }
